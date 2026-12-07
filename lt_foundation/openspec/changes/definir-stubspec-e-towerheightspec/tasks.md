@@ -6,31 +6,31 @@
 
 ## 1. Domínio — StubSpec
 
-- [ ] 1.1 Escrever testes de unidade (Jest) de `StubSpec`/VOs cobrindo: cotas decimais, distinção
+- [x] 1.1 Escrever testes de unidade (Jest) de `StubSpec`/VOs cobrindo: cotas decimais, distinção
       ausente≠zero, distância diagonal `√(x²+y²)` topo e base, e exposição da faixa de compatibilidade de
       seção. Testes falham sem a implementação.
-- [ ] 1.2 Implementar a entidade `StubSpec` e value objects (segmentos A–I, topo/base, faixa de
+- [x] 1.2 Implementar a entidade `StubSpec` e value objects (segmentos A–I, topo/base, faixa de
       compatibilidade) em `domain/`, sem dependência de framework; verificar com 1.1 verde.
-- [ ] 1.3 Implementar o serviço de domínio de locação do stub (deriva topo/base + diagonal) com casos de
+- [x] 1.3 Implementar o serviço de domínio de locação do stub (deriva topo/base + diagonal) com casos de
       borda (zero/negativo/ausente); verificar com testes do grupo.
 
 ## 2. Domínio — TowerHeightSpec
 
-- [ ] 2.1 Escrever testes de unidade de `TowerHeightSpec`/VOs cobrindo: composição do mastro por altura,
+- [x] 2.1 Escrever testes de unidade de `TowerHeightSpec`/VOs cobrindo: composição do mastro por altura,
       seed estaiada A/B/C/D/H/L decimais, e `locationStatus = THEORETICAL`. Testes falham sem a implementação.
-- [ ] 2.2 Implementar a entidade `TowerHeightSpec` e VOs (composição de alturas; locações teóricas) em
+- [x] 2.2 Implementar a entidade `TowerHeightSpec` e VOs (composição de alturas; locações teóricas) em
       `domain/`; verificar com 2.1 verde.
-- [ ] 2.3 Garantir, por teste, que o seed teórico é marcado `THEORETICAL` e não é consumível como locação
+- [x] 2.3 Garantir, por teste, que o seed teórico é marcado `THEORETICAL` e não é consumível como locação
       final (RN-208/RN-209); verificar com teste de regra.
 
 ## 3. Application — ports e casos de uso
 
-- [ ] 3.1 Escrever testes de use case (com ports mockados) para: registrar `StubSpec`/`TowerHeightSpec` a
+- [x] 3.1 Escrever testes de use case (com ports mockados) para: registrar `StubSpec`/`TowerHeightSpec` a
       partir de um `ParsedRecord` **aprovado** (rejeitar não-aprovado — RN-207/ADR 0004) e consultar por
       chave `(workId, towerType, extensão|altura, pé?)`. Testes falham sem a implementação.
-- [ ] 3.2 Definir os outbound ports `StubSpecRepository` e `TowerHeightSpecRepository` em
+- [x] 3.2 Definir os outbound ports `StubSpecRepository` e `TowerHeightSpecRepository` em
       `application/ports/` e os use cases correspondentes em `application/use-cases/`; verificar com 3.1 verde.
-- [ ] 3.3 Testar o caso de rejeição: tentativa de registrar sem aprovação humana retorna erro e não persiste;
+- [x] 3.3 Testar o caso de rejeição: tentativa de registrar sem aprovação humana retorna erro e não persiste;
       verificar com teste de use case.
 
 ## 4. Infraestrutura — persistência (Prisma)
