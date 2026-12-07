@@ -62,7 +62,7 @@ class FootingFoundation extends Foundation {
 - **RN-412**: Volume da sapata: `V_sapata = L * B * H_s`.
 - **RN-413**: Se houver pedestal: `V_pedestal = l_p * b_p * h_p`. `V_total = V_sapata + V_pedestal`.
 - **RN-414**: Locação dos cantos depende da orientação (azimute) e do centro de locação.
-- **RN-415**: Afloramento `Afl = Nc - Ncc`; específico ao ponto do bloco.
+- **RN-415**: Afloramento `Afl = Ncc - Nc` (ver §8.3 — sinal unificado, confirmar c/ engenharia); específico ao ponto do bloco.
 - **RN-416**: `VE = V_total * (1 + folga)`.
 
 ## 7. Validações
@@ -101,8 +101,11 @@ S4 = ( x0 + dx*cos(θ) + dy*sin(θ),  y0 + dx*sin(θ) - dy*cos(θ) )
 
 ### 8.3 Afloramento, Profundidade, NFC
 
+> ⚠ **Sinal unificado (validação 2026-12-06):** `Afl = Ncc - Nc` (coerente com o glossário da spec 10 e com
+> "afloramento mínimo" positivo das planilhas). **Confirmar convenção com engenharia.**
+
 ```
-Afl = Nc - Ncc
+Afl = Ncc - Nc
 H   = H_s + (h_p, se pedestal)
 NFC = Ncc - H
 G   = Afl + dist

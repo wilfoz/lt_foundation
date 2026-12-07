@@ -107,10 +107,18 @@ Estabelecer a linguagem ubíqua, os agregados, entidades e contextos limitados (
 - **Agregado raiz**: `LocationSurvey`.
 - Responsabilidade: cotas (Nc, Ncc, PC, PA1, PA2, PF), locação topográfica.
 
-### 4.9 report-emission
+### 4.9 spreadsheet-emission
 
-- **Agregado raiz**: `FoundationReport`.
+> Nome do contexto padronizado para `spreadsheet-emission` / `EmissionModule` (alinha com
+> `05_ARCHITECTURE_AND_STACK.md` e com a pasta real `apps/api/src/modules/spreadsheet-emission`).
+
+- **Agregado raiz**: `Spreadsheet` (relatório/planilha emitida). Entidade de apresentação: `FoundationReport`.
 - Responsabilidade: exibir página web com inputs, cálculos e validações da fundação; permitir exportação de relatório (XLSX/PDF) sob demanda.
+- **Templates de relatório reais (ENG)** — cada saída mapeia a um formulário padronizado:
+  - `ENG-104` — Planilha de Locação e Escavação (autoportante, tubulão).
+  - `ENG-106` — Fundação Estaiada: Locação do Ponto de Fixação (estais).
+  - `ENG-107` — Fundação de Torre Estaiada.
+  - `ENG-111` — Fundação Autoportante em Tubulão: Armação.
 
 ### 4.10 Camadas (Clean Architecture) — aplicável a todos os contextos
 
@@ -188,7 +196,7 @@ class LegFieldData {
 ```ts
 abstract class Foundation {
   catalogItemId: CatalogItemId; // referência obrigatória ao catálogo
-  type: FoundationType; // TM | TBM | TE | TBE | TR | TB | S | BR | SM | SPM | VE | BST
+  type: string; // código do tipo de fundação — POR OBRA (RN-224), não é enum fixo. Ex. reais: TM, TE, TBE, TB, BA, SE, SLM, ARE, VE/VPME, SM, TSBM, TCBM, SPRM. O comportamento de cálculo deriva do prefixo + catálogo da obra.
   geometry: FoundationGeometry; // readonly — vem do catálogo
   reinforcement?: Reinforcement;
   volumes: VolumesVO;
