@@ -35,11 +35,11 @@
 
 ## 4. Infraestrutura — persistência (Prisma)
 
-- [ ] 4.1 Modelar as tabelas `stub_spec` e `tower_height_spec` no `schema.prisma` (colunas `NUMERIC` para
+- [x] 4.1 Modelar as tabelas `stub_spec` e `tower_height_spec` no `schema.prisma` (colunas `NUMERIC` para
       grandezas; FK `workId`; índice único pela chave de negócio); rodar `npm run db:generate` sem erro.
-- [ ] 4.2 Escrever testes de integração (Jest + Testcontainers/Postgres) dos adapters de repositório
+- [x] 4.2 Escrever testes de integração (Jest + Testcontainers/Postgres) dos adapters de repositório
       cobrindo escrita/leitura por obra e unicidade da chave. Testes falham sem o adapter.
-- [ ] 4.3 Implementar `PostgresStubSpecRepositoryAdapter` e `PostgresTowerHeightSpecRepositoryAdapter` +
+- [x] 4.3 Implementar `PostgresStubSpecRepositoryAdapter` e `PostgresTowerHeightSpecRepositoryAdapter` +
       mappers domínio↔Prisma; verificar com 4.2 verde.
 
 ## 5. Ingestão — contrato e persistência pós-aprovação
