@@ -75,17 +75,17 @@ Toda spec deve conter, na ordem:
 
 ### Bounded Contexts
 
-| Context              | Módulo NestJS      | Responsabilidade principal                                                 |
-| -------------------- | ------------------ | -------------------------------------------------------------------------- |
-| `auth`               | `AuthModule`       | Login, JWT, perfis RBAC, `SystemAuditLog`                                  |
-| `obra`               | `ObraModule`       | **Raiz do sistema** — obras, torres, documentos, locações                  |
-| `tower-catalog`      | `TowerModule`      | Tipos de torre, extensão, classificação elétrica                           |
-| `document-ingestion` | `IngestionModule`  | Upload PDF/Excel, Roboflow, OCR/Document AI, parser, jobs                  |
-| `human-validation`   | `ValidationModule` | Fila de revisão, edição, aprovação, auditoria de campos                    |
-| `foundation-catalog` | `CatalogModule`    | Catálogo tipificado TM/TE/TR/S/SM/VE                                       |
-| `foundation-design`  | `FoundationModule` | Cálculo de fundações (autoportante e estaiada)                             |
-| `survey`             | `SurveyModule`     | Cotas de campo (Nc, Ncc), locação topográfica                              |
-| `report-emission`    | `ReportModule`     | Página web de inputs/cálculos/validações + exportação XLSX/PDF sob demanda |
+| Context                | Módulo NestJS      | Responsabilidade principal                                                                             |
+| ---------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `auth`                 | `AuthModule`       | Login, JWT, perfis RBAC, `SystemAuditLog`                                                              |
+| `obra`                 | `ObraModule`       | **Raiz do sistema** — obras, torres, documentos, locações                                              |
+| `tower-catalog`        | `TowerModule`      | Tipos de torre, extensão, classificação elétrica                                                       |
+| `document-ingestion`   | `IngestionModule`  | Upload PDF/Excel, Roboflow, OCR/Document AI, parser, jobs                                              |
+| `human-validation`     | `ValidationModule` | Fila de revisão, edição, aprovação, auditoria de campos                                                |
+| `foundation-catalog`   | `CatalogModule`    | Catálogo tipificado TM/TE/TR/S/SM/VE                                                                   |
+| `foundation-design`    | `FoundationModule` | Cálculo de fundações (autoportante e estaiada)                                                         |
+| `survey`               | `SurveyModule`     | Cotas de campo (Nc, Ncc), locação topográfica                                                          |
+| `spreadsheet-emission` | `EmissionModule`   | Página web de inputs/cálculos/validações + exportação XLSX/PDF sob demanda (forms ENG-104/106/107/111) |
 
 ---
 
@@ -232,6 +232,7 @@ Responsabilidades por componente:
 - Provider OCR definitivo (Google Document AI vs AWS Textract vs Azure): **unknown** — TODO.
 - Política SSO/LDAP: **unknown** — TODO confirmar.
 - Spec `42_FUNDACOES_VIGA.md` (VPME/ESTHE): **pendente de criação**.
-- Prefixos de tipo de fundação são por obra (design decision RN-224): specs 30 e 55 ainda documentam prefixos como fixos — **TODO atualizar para indicar que são exemplos**. Spec 10 tem enum `FoundationType` fixo — **TODO avaliar substituição**.
-- Entidades `TowerHeightSpec` e `StubSpec` (destinos de HEIGHT_FORMATION e STUB_DRAWING): **não definidas em nenhuma spec** — TODO criar na spec do tower-catalog.
+- Prefixos de tipo de fundação são por obra (design decision RN-224): specs 30 e 55 ainda documentam prefixos como fixos — **TODO atualizar para indicar que são exemplos**. ~~Spec 10 tem enum `FoundationType` fixo~~ — **RESOLVIDO (validação 2026-12-06)**: spec 10 §5.4 trocou o enum fixo por `string` por obra.
+- **Validação de contexto (2026-12-06)**: specs validadas contra planilhas BD e projetos reais (`Docs/VALIDACAO-CONTEXTO-TECNICA-V1.md`). Confirmou-se que **obras distintas têm famílias de torre e catálogos próprios** (ex.: planilhas BD usam família N5xxx; projetos LT-L-MCP-POT usam N51xx) — reforça RN-224/RN-510 (catálogo e tipos por obra).
+- ~~Entidades `TowerHeightSpec` e `StubSpec` (destinos de HEIGHT_FORMATION e STUB_DRAWING): **não definidas em nenhuma spec** — TODO criar na spec do tower-catalog.~~ **RESOLVIDO (change `definir-stubspec-e-towerheightspec`)**: capabilities definidas em `openspec/specs/tower-catalog/stub-spec/` e `openspec/specs/tower-catalog/tower-height-spec/`; entidades/adapters em `apps/api/src/modules/tower-catalog`.
 - Renomeação `LOCATION_SURVEY` → `FIELD_SURVEY`: verificar referências residuais em specs 10, 15, 35, 70.

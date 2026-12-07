@@ -97,48 +97,50 @@ enum ReviewEntityType {
   STAY
   FOUNDATION
   LOCATION
+  TOWER_STUB // ES-A0 / STUB_DRAWING → tower-catalog StubSpec (RN-220)
+  TOWER_HEIGHT // ES-A1 / HEIGHT_FORMATION → tower-catalog TowerHeightSpec (RN-220)
 }
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 model User {
-  id            String          @id @default(uuid())
-  email         String          @unique
-  name          String
-  role          UserRole        @default(VIEWER)
-  passwordHash  String
-  active        Boolean         @default(true)
-  lastLoginAt   DateTime?
-  createdAt     DateTime        @default(now())
-  sessions      Session[]
-  auditLogs     SystemAuditLog[]
-  works         Work[]
+  id           String           @id @default(uuid())
+  email        String           @unique
+  name         String
+  role         UserRole         @default(VIEWER)
+  passwordHash String
+  active       Boolean          @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime         @default(now())
+  sessions     Session[]
+  auditLogs    SystemAuditLog[]
+  works        Work[]
 
   @@map("users")
 }
 
 model Session {
-  id                String    @id @default(uuid())
-  userId            String
-  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshTokenHash  String
-  expiresAt         DateTime
-  revokedAt         DateTime?
-  createdAt         DateTime  @default(now())
+  id               String    @id @default(uuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
 
   @@map("sessions")
 }
 
 model SystemAuditLog {
-  id          String   @id @default(uuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  action      String
-  entityType  String
-  entityId    String
-  metadata    Json?
-  ipAddress   String?
-  timestamp   DateTime @default(now())
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  timestamp  DateTime @default(now())
 
   @@map("system_audit_logs")
 }
@@ -146,18 +148,20 @@ model SystemAuditLog {
 // ─── Obra (Work) ──────────────────────────────────────────────────────────────
 
 model Work {
-  id             String      @id @default(uuid())
-  name           String
-  contractNumber String
-  description    String?
-  status         WorkStatus  @default(DRAFT)
-  createdById    String
-  createdBy      User        @relation(fields: [createdById], references: [id])
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
-  workTowers     WorkTower[]
-  workDocuments  WorkDocument[]
-  reviewItems    ReviewItem[]
+  id               String            @id @default(uuid())
+  name             String
+  contractNumber   String
+  description      String?
+  status           WorkStatus        @default(DRAFT)
+  createdById      String
+  createdBy        User              @relation(fields: [createdById], references: [id])
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  workTowers       WorkTower[]
+  workDocuments    WorkDocument[]
+  reviewItems      ReviewItem[]
+  stubSpecs        StubSpec[]
+  towerHeightSpecs TowerHeightSpec[]
 
   @@map("works")
 }
@@ -194,33 +198,36 @@ model WorkDocument {
 // ─── Human Validation ─────────────────────────────────────────────────────────
 
 model ReviewItem {
-  id               String           @id @default(uuid())
-  workId           String
-  work             Work             @relation(fields: [workId], references: [id])
-  entityType       ReviewEntityType
-  status           ReviewStatus     @default(PENDING)
-  parsedRecordId   String?
-  rejectionReason  String?
-  reviewedById     String?
-  reviewedAt       DateTime?
-  createdAt        DateTime         @default(now())
-  fields           ReviewField[]
+  id              String           @id @default(uuid())
+  workId          String
+  work            Work             @relation(fields: [workId], references: [id])
+  entityType      ReviewEntityType
+  status          ReviewStatus     @default(PENDING)
+  parsedRecordId  String?
+  // Payload parseado sob revisão (ParsedRecord.data da spec 25). Populado pela
+  // ingestão; transportado ao catálogo no evento de aprovação (RN-220).
+  data            Json?
+  rejectionReason String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  fields          ReviewField[]
 
   @@map("review_items")
 }
 
 model ReviewField {
-  id             String       @id @default(uuid())
+  id             String             @id @default(uuid())
   reviewItemId   String
-  reviewItem     ReviewItem   @relation(fields: [reviewItemId], references: [id], onDelete: Cascade)
+  reviewItem     ReviewItem         @relation(fields: [reviewItemId], references: [id], onDelete: Cascade)
   key            String
   extractedValue String
   parsedValue    Json?
   humanValue     Json?
-  confidence     Float        @default(1)
-  needsReview    Boolean      @default(false)
-  overridden     Boolean      @default(false)
-  inspected      Boolean      @default(false)
+  confidence     Float              @default(1)
+  needsReview    Boolean            @default(false)
+  overridden     Boolean            @default(false)
+  inspected      Boolean            @default(false)
   auditEntries   ReviewAuditEntry[]
 
   @@unique([reviewItemId, key])
@@ -299,75 +306,117 @@ model Tower {
 }
 
 model Leg {
-  id                     String         @id @default(uuid())
-  legId                  String         // A|B|C|D
+  id                     String          @id @default(uuid())
+  legId                  String // A|B|C|D
   towerId                String
-  tower                  Tower          @relation(fields: [towerId], references: [id], onDelete: Cascade)
+  tower                  Tower           @relation(fields: [towerId], references: [id], onDelete: Cascade)
   foundationKind         FoundationKind?
   foundationCatalogRefId String?
   foundationGeometry     Json?
-  foundationAzimuth      Decimal?       @db.Decimal(8, 4)
-  naturalElevation       Decimal?       @db.Decimal(10, 4)
-  concreteCastingElev    Decimal?       @db.Decimal(10, 4)
-  distance               Decimal?       @db.Decimal(10, 4)
+  foundationAzimuth      Decimal?        @db.Decimal(8, 4)
+  naturalElevation       Decimal?        @db.Decimal(10, 4)
+  concreteCastingElev    Decimal?        @db.Decimal(10, 4)
+  distance               Decimal?        @db.Decimal(10, 4)
   stubType               String?
-  stubLength             Decimal?       @db.Decimal(8, 4)
-  stubEmbedment          Decimal?       @db.Decimal(8, 4)
-  stubInclination        Decimal?       @db.Decimal(8, 4)
+  stubLength             Decimal?        @db.Decimal(8, 4)
+  stubEmbedment          Decimal?        @db.Decimal(8, 4)
+  stubInclination        Decimal?        @db.Decimal(8, 4)
   theoreticalData        Json?
   fieldData              Json?
-  dataSource             DataSource     @default(THEORETICAL)
+  dataSource             DataSource      @default(THEORETICAL)
 
   @@unique([towerId, legId])
   @@map("legs")
 }
 
 model GuyedElement {
-  id                     String         @id @default(uuid())
-  elementId              String         // MC|A|B|C|D
+  id                     String          @id @default(uuid())
+  elementId              String // MC|A|B|C|D
   towerId                String
-  tower                  Tower          @relation(fields: [towerId], references: [id], onDelete: Cascade)
+  tower                  Tower           @relation(fields: [towerId], references: [id], onDelete: Cascade)
   foundationKind         FoundationKind?
   foundationCatalogRefId String?
   foundationGeometry     Json?
-  foundationAzimuth      Decimal?       @db.Decimal(8, 4)
-  naturalElevation       Decimal?       @db.Decimal(10, 4)
-  concreteCastingElev    Decimal?       @db.Decimal(10, 4)
-  distance               Decimal?       @db.Decimal(10, 4)
+  foundationAzimuth      Decimal?        @db.Decimal(8, 4)
+  naturalElevation       Decimal?        @db.Decimal(10, 4)
+  concreteCastingElev    Decimal?        @db.Decimal(10, 4)
+  distance               Decimal?        @db.Decimal(10, 4)
   stayHorizAngleDeg      Int?
   stayHorizAngleMin      Int?
-  stayHorizAngleSec      Decimal?       @db.Decimal(6, 4)
-  stayInclinationAngle   Decimal?       @db.Decimal(8, 4)
+  stayHorizAngleSec      Decimal?        @db.Decimal(6, 4)
+  stayInclinationAngle   Decimal?        @db.Decimal(8, 4)
   stubType               String?
-  stubLength             Decimal?       @db.Decimal(8, 4)
-  stubEmbedment          Decimal?       @db.Decimal(8, 4)
+  stubLength             Decimal?        @db.Decimal(8, 4)
+  stubEmbedment          Decimal?        @db.Decimal(8, 4)
   // Terrain correction fields (pipeline: Fundacao SM-VPM)
-  cotaPF                 Decimal?       @db.Decimal(10, 4)
-  referencePoint5m       Decimal?       @db.Decimal(10, 4)
-  distanceToCC           Decimal?       @db.Decimal(10, 4)
-  alfa                   Decimal?       @db.Decimal(12, 8)
-  adjustedNCC            Decimal?       @db.Decimal(10, 4)
-  adjustedHC             Decimal?       @db.Decimal(10, 4)
-  anchorRealDistance     Decimal?       @db.Decimal(10, 4)
-  cableCutLength         Decimal?       @db.Decimal(10, 4)
-  terrainAdjusted        Boolean        @default(false)
+  cotaPF                 Decimal?        @db.Decimal(10, 4)
+  referencePoint5m       Decimal?        @db.Decimal(10, 4)
+  distanceToCC           Decimal?        @db.Decimal(10, 4)
+  alfa                   Decimal?        @db.Decimal(12, 8)
+  adjustedNCC            Decimal?        @db.Decimal(10, 4)
+  adjustedHC             Decimal?        @db.Decimal(10, 4)
+  anchorRealDistance     Decimal?        @db.Decimal(10, 4)
+  cableCutLength         Decimal?        @db.Decimal(10, 4)
+  terrainAdjusted        Boolean         @default(false)
   theoreticalData        Json?
   fieldData              Json?
-  dataSource             DataSource     @default(THEORETICAL)
+  dataSource             DataSource      @default(THEORETICAL)
 
   @@unique([towerId, elementId])
   @@map("guyed_elements")
 }
 
 model FoundationCatalogItem {
-  id            String              @id @default(uuid())
-  catalogRefId  String              @unique
+  id            String             @id @default(uuid())
+  catalogRefId  String             @unique
   kind          FoundationKind
   typeCode      FoundationTypeCode
   geometry      Json
   reinforcement Json?
-  loadCapacity  Json?               // { compression: number, tension: number } in kN
+  loadCapacity  Json? // { compression: number, tension: number } in kN
   description   String?
 
   @@map("foundation_catalog_items")
+}
+
+// ─── Tower Catalog ──────────────────────────────────────────────────────────
+
+// Geometria do stub por (obra, tipo de torre, extensão, pé). Catálogo por obra
+// (RN-510). Chave de negócio em colunas indexadas; o payload aninhado (cotas
+// topo/base, segmentos A–I da prancha ES-A0 e faixa de compatibilidade de seção)
+// é guardado em JSONB — coerente com o domínio, que modela essas cotas como
+// `number`. Nada persiste aqui sem aprovação humana (RN-207/ADR 0004).
+model StubSpec {
+  id            String   @id @default(uuid())
+  workId        String
+  work          Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+  towerType     String
+  extension     String
+  leg           String
+  geometry      Json // { top: {x,y}, base: {x,y}, segments: { A..I } }
+  compatibility Json? // { minSection, maxSection }
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([workId, towerType, extension, leg])
+  @@map("stub_spec")
+}
+
+// Formação de alturas por (obra, tipo de torre, altura total). Catálogo por obra
+// (RN-510). `totalHeight` é grandeza E compõe a chave única, por isso vive em
+// coluna NUMERIC (ADR 0003); `composition` (módulos do mastro) e `stayLocation`
+// (seed teórico A/B/C/D/H/L da ES-A1) em JSONB. Seed sempre THEORETICAL.
+model TowerHeightSpec {
+  id           String   @id @default(uuid())
+  workId       String
+  work         Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+  towerType    String
+  totalHeight  Decimal  @db.Decimal(8, 2)
+  composition  Json // { modules: { "<nome>": qtd } }
+  stayLocation Json? // { a, b, c, d, h, stayLength }
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([workId, towerType, totalHeight])
+  @@map("tower_height_spec")
 }

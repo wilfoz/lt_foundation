@@ -71,7 +71,7 @@ class CaissonFoundation extends Foundation {
 - **RN-401**: O Tubulão é eixo-simétrico; a locação é definida pelo eixo central (não há S1..S4 como na sapata).
 - **RN-402**: Volume total `VT = Vf + Vtc + Vb`.
 - **RN-403**: Volume de escavação `VE` considera o volume total + sobrelargura (folga lateral) conforme projeto.
-- **RN-404**: O afloramento `Afl = Nc - Ncc` é específico ao ponto do Tubulão.
+- **RN-404**: O afloramento `Afl = Ncc - Nc` (ver §8.5 — sinal unificado, confirmar c/ engenharia) é específico ao ponto do Tubulão.
 - **RN-405**: A profundidade `H` inclui da cota de concretagem até o fundo da base.
 - **RN-406**: O stub é embutido no fuste; comprimento de embutimento e inclinação são tomados do catálogo.
 
@@ -115,8 +115,12 @@ VE = VT * (1 + folga)   // folga: % do projeto. unknown — TODO
 
 ### 8.5 Afloramento, Profundidade, NFC
 
+> ⚠ **Sinal unificado (validação 2026-12-06):** `Afl = Ncc - Nc`, coerente com a definição do glossário
+> (spec 10): "altura acima do nível natural do terreno" (positivo quando a cota de concretagem Ncc está
+> acima da cota natural Nc). Antes divergia da spec 20 (`Nc - Ncc`). **Confirmar convenção com engenharia.**
+
 ```
-Afl = Nc - Ncc
+Afl = Ncc - Nc             // afloramento = cota de concretagem acima do terreno natural
 H   = H_f + H_tc + H_b
 NFC = Ncc - H              // nível de fundo de concretagem
 G   = Afl + dist           // dist = distância do ponto de referência

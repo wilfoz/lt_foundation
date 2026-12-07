@@ -356,7 +356,7 @@ enum EntityType {
 interface FoundationCatalogParsedData {
   // Campos do title_block (idênticos em todos os records do mesmo job)
   foundationCode: string; // ex.: "TB-N51SL-II", "TBE-N51CR-I"
-  foundationTypeCode: string; // ex.: "TB", "TBE", "TM", "TBM" — mapeia ao FoundationType enum
+  foundationTypeCode: string; // prefixo do tipo, POR OBRA (RN-224) — ex.: "TB", "TBE", "TM", "SLM", "ARE", "BA", "SE"; sem enum fixo
   towerType: string; // ex.: "N51SL", "N51CR"
   soilClass: "I" | "II" | "III"; // classe de solo do documento
   projectNumber: string; // ex.: "LT-L-GERAL-FD-A1-0101-00"
@@ -764,4 +764,4 @@ interface TowerListParsedData {
 - Entidade `TowerHeightSpec` (destino de HEIGHT_FORMATION) e `StubSpec` (destino de STUB_DRAWING) não estão definidas em nenhuma spec de domínio: **TODO definir em spec 10 ou criar spec específica do tower-catalog**.
 - `FIELD_SURVEY` era `LOCATION_SURVEY` na versão anterior — verificar referências cruzadas em outras specs (10, 15, 35, 70): **TODO**.
 - Spec 55 (`CATALOGO_FUNDACOES`) e spec 30 (`ESTAIADAS`) ainda documentam prefixos de tipo como valores fixos: **TODO atualizar para refletir que nomenclatura é por obra (RN-224)**.
-- Spec 10 (`DOMAIN_OVERVIEW`) tem enum `FoundationType` com valores fixos: **TODO avaliar substituição por string obra-específica ou catálogo por obra**.
+- ~~Spec 10 (`DOMAIN_OVERVIEW`) tem enum `FoundationType` com valores fixos~~: **RESOLVIDO (2026-12-06)** — spec 10 §5.4 usa `string` por obra (RN-224).

@@ -1,0 +1,20 @@
+
+[2m> [22m[2mnx run[22m @lt/api:"test:int"
+
+> @lt/api@0.0.1 test:int
+> jest --config ./jest-integration.json --runInBand
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/tower-catalog/infrastructure/persistence/__integration__/[22m[1mcatalog-population.int-spec.ts[22m ([0m[1m[41m8.474 s[49m[22m[0m)
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/tower-catalog/infrastructure/persistence/__integration__/[22m[1mapprove-to-catalog.int-spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/tower-catalog/infrastructure/persistence/__integration__/[22m[1mpostgres-stub-spec.repository.int-spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/tower-catalog/infrastructure/persistence/__integration__/[22m[1mpostgres-tower-height-spec.repository.int-spec.ts[22m
+[1mTest Suites: [22m[1m[32m4 passed[39m[22m, 4 total
+[1mTests:       [22m[1m[32m15 passed[39m[22m, 15 total
+[1mSnapshots:   [22m0 total
+[1mTime:[22m        21.733 s, estimated 30 s
+[2mRan all test suites[22m[2m.[22m
+
+[2m[32m[39m[22m
+
+[7m[1m[32m NX [39m[22m[27m  [32mSuccessfully ran target [1mtest:int[22m for project @lt/api[39m
+
+
