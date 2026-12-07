@@ -54,9 +54,9 @@
 
 ## 6. Verificação de integração
 
-- [ ] 6.1 Teste de integração ponta a ponta: aprovar ES-A0 e ES-A1 (via fixtures de `ParsedRecord`) popula o
+- [x] 6.1 Teste de integração ponta a ponta: aprovar ES-A0 e ES-A1 (via fixtures de `ParsedRecord`) popula o
       catálogo da obra e a consulta por chave retorna os dados; rodar `npm run gate` verde.
-- [ ] 6.2 Atualizar o rastro nas specs de negócio: marcar em `Docs/.specs/00_INDEX.md §7` e
+- [x] 6.2 Atualizar o rastro nas specs de negócio: marcar em `Docs/.specs/00_INDEX.md §7` e
       `10_DOMAIN_OVERVIEW.md §5` que `StubSpec`/`TowerHeightSpec` passaram a estar definidas (referência à
       capability em `openspec/specs/tower-catalog/`).
 

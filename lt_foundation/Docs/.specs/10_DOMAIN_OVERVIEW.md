@@ -78,6 +78,10 @@ Estabelecer a linguagem ubíqua, os agregados, entidades e contextos limitados (
 
 - **Agregado raiz**: `Tower`.
 - Responsabilidade: tipos de torre (SL, SY…), extensão, Hu, classificação (autoportante/estaiada).
+- **Entidades de referência por obra** (RN-510): `StubSpec` (geometria do stub, destino de
+  `STUB_DRAWING`/ES-A0) e `TowerHeightSpec` (formação de alturas + seed teórico, destino de
+  `HEIGHT_FORMATION`/ES-A1). Definidas na change `definir-stubspec-e-towerheightspec` —
+  capabilities em `openspec/specs/tower-catalog/`. Ver §5.8.
 
 ### 4.4 document-ingestion
 
@@ -238,12 +242,47 @@ class IngestionJob {
 class ReviewItem {
   id: ReviewItemId;
   jobId: IngestionJobId;
-  entityType: "TOWER" | "LEG" | "STAY" | "FOUNDATION" | "LOCATION";
+  entityType:
+    | "TOWER"
+    | "LEG"
+    | "STAY"
+    | "FOUNDATION"
+    | "LOCATION"
+    | "TOWER_STUB" // → tower-catalog StubSpec (RN-220)
+    | "TOWER_HEIGHT"; // → tower-catalog TowerHeightSpec (RN-220)
   status: ReviewStatus; // PENDING | IN_REVIEW | APPROVED | REJECTED
   fields: ReviewField[];
   decision?: ReviewDecision;
 }
 ```
+
+### 5.8 StubSpec / TowerHeightSpec (tower-catalog — referência por obra)
+
+Entidades de referência do catálogo por obra (RN-510), definidas pela change
+`definir-stubspec-e-towerheightspec`. Capabilities completas em
+`openspec/specs/tower-catalog/stub-spec/` e `.../tower-height-spec/`.
+
+```ts
+class StubSpec {
+  workId: WorkId;
+  towerType: string;
+  extension: string;
+  leg: string; // A|B|C|D (autoportante) | MC (estaiada)
+  geometry: StubGeometry; // cotas topo/base (x,y) + segmentos A–I (ES-A0)
+  compatibility?: { minSection; maxSection }; // faixa stub×fundação (V-106/V-208/V-504)
+}
+
+class TowerHeightSpec {
+  workId: WorkId;
+  towerType: string;
+  totalHeight: number;
+  composition: MastComposition; // módulos do mastro por altura (ES-A1)
+  stayLocation?: TheoreticalStayLocation; // seed A/B/C/D/H/L — sempre THEORETICAL (RN-208/209)
+}
+```
+
+Populadas por ingestão (`STUB_DRAWING`/`HEIGHT_FORMATION`) após aprovação humana
+(RN-207/RN-220) ou cadastro manual autorizado.
 
 ## 6. Inputs vs Outputs (Alto Nível)
 
