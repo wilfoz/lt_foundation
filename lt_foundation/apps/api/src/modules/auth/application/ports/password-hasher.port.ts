@@ -3,4 +3,4 @@ export interface PasswordHasherPort {
   compare(plain: string, hash: string): Promise<boolean>;
 }
 
-export const PASSWORD_HASHER = Symbol('PASSWORD_HASHER');
+export const PASSWORD_HASHER = Symbol("PASSWORD_HASHER");

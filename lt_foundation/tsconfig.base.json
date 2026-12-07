@@ -8,6 +8,7 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
+    "baseUrl": ".",
     "paths": {
       "@lt/shared-dtos": ["libs/shared-dtos/src/index.ts"],
       "@lt/domain": ["libs/domain/src/index.ts"]

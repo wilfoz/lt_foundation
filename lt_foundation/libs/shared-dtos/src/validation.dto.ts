@@ -1,4 +1,4 @@
-export type ValidationSeverity = 'BLOCKING' | 'ALERT' | 'INFO';
+export type ValidationSeverity = "BLOCKING" | "ALERT" | "INFO";
 
 export interface ValidationResultDto {
   id: string;

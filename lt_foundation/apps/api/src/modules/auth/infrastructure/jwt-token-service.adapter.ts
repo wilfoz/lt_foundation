@@ -1,7 +1,11 @@
-import { Injectable } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { ConfigService } from '@nestjs/config';
-import { JwtPayload, TokenPair, TokenServicePort } from '../application/ports/token-service.port';
+import { Injectable } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { ConfigService } from "@nestjs/config";
+import {
+  JwtPayload,
+  TokenPair,
+  TokenServicePort,
+} from "../application/ports/token-service.port";
 
 @Injectable()
 export class JwtTokenServiceAdapter implements TokenServicePort {
@@ -15,8 +19,8 @@ export class JwtTokenServiceAdapter implements TokenServicePort {
     const refreshToken = this.jwt.sign(
       { sub: payload.sub, email: payload.email, role: payload.role },
       {
-        secret: this.config.get<string>('JWT_REFRESH_SECRET'),
-        expiresIn: this.config.get('JWT_REFRESH_EXPIRES_IN', '7d') as any,
+        secret: this.config.get<string>("JWT_REFRESH_SECRET"),
+        expiresIn: this.config.get("JWT_REFRESH_EXPIRES_IN", "7d") as any,
       },
     );
     return { accessToken, refreshToken };
@@ -26,15 +30,15 @@ export class JwtTokenServiceAdapter implements TokenServicePort {
     return this.jwt.signAsync(
       { sub: payload.sub, email: payload.email, role: payload.role },
       {
-        secret: this.config.get<string>('JWT_SECRET'),
-        expiresIn: this.config.get('JWT_EXPIRES_IN', '1h') as any,
+        secret: this.config.get<string>("JWT_SECRET"),
+        expiresIn: this.config.get("JWT_EXPIRES_IN", "1h") as any,
       },
     );
   }
 
   async verifyRefreshToken(token: string): Promise<JwtPayload> {
     return this.jwt.verifyAsync<JwtPayload>(token, {
-      secret: this.config.get<string>('JWT_REFRESH_SECRET'),
+      secret: this.config.get<string>("JWT_REFRESH_SECRET"),
     });
   }
 }

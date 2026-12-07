@@ -14,7 +14,12 @@ export interface DepthResult {
 
 export class DepthCalculator {
   compute(input: DepthInput): DepthResult {
-    const { naturalElevation: Nc, concreteCastingElevation: Ncc, foundationHeight: H, distance } = input;
+    const {
+      naturalElevation: Nc,
+      concreteCastingElevation: Ncc,
+      foundationHeight: H,
+      distance,
+    } = input;
     const protrusion = Nc - Ncc;
     const concreteBottomLevel = Ncc - H;
     const G = protrusion + distance;

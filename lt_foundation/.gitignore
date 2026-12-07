@@ -15,3 +15,10 @@ prisma/migrations/
 *.generated.ts
 templates/
 request.sh
+
+
+.nx/cache
+.nx/workspace-data
+.nx/polygraph
+.claude/worktrees
+.claude/settings.local.json

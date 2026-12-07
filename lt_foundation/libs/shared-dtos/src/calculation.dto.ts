@@ -1,4 +1,4 @@
-import { ValidationResultDto } from './validation.dto';
+import { ValidationResultDto } from "./validation.dto";
 
 export interface Point2D {
   x: number;
@@ -61,6 +61,6 @@ export interface CalculationResultDto {
 
 export interface SpreadsheetEmissionDto {
   towerId: string;
-  format: 'XLSX' | 'PDF';
+  format: "XLSX" | "PDF";
   draft: boolean;
 }

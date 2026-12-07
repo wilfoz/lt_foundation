@@ -8,22 +8,34 @@
     "libs/*"
   ],
   "scripts": {
-    "start:api": "npm run start --workspace=apps/api",
-    "start:web": "npm run start --workspace=apps/web",
-    "build:api": "npm run build --workspace=apps/api",
-    "build:web": "npm run build --workspace=apps/web",
-    "test": "npm run test --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present",
+    "prepare": "node -e \"try{var e=require('child_process');var p=e.execSync('git rev-parse --show-prefix',{encoding:'utf8'}).trim();e.execSync('git config core.hooksPath '+p+'.githooks',{stdio:'ignore'})}catch(_){}\"",
+    "start:api": "nx run @lt/api:start:dev",
+    "start:web": "nx run @lt/web:start",
+    "build": "nx run-many -t build",
+    "build:api": "nx run @lt/api:build",
+    "build:web": "nx run @lt/web:build",
+    "test": "nx run-many -t test",
+    "lint": "nx run-many -t lint",
+    "affected": "nx affected -t lint test build",
+    "format": "nx format:write",
+    "format:check": "nx format:check",
+    "gate": "npm run db:generate && nx format:check && nx run-many -t lint test build",
     "docker:up": "docker compose -f docker/docker-compose.yml up -d",
     "docker:down": "docker compose -f docker/docker-compose.yml down",
     "db:migrate": "npm run prisma:migrate --workspace=apps/api",
     "db:generate": "npm run prisma:generate --workspace=apps/api"
   },
   "devDependencies": {
+    "@fission-ai/openspec": "^2.3.0",
     "@nx/eslint": "^22.0.0",
     "@types/multer": "^1.4.12",
+    "@types/node-fetch": "^2.6.13",
+    "angular-eslint": "^20.7.0",
     "eslint": "^9.0.0",
+    "eslint-config-prettier": "^9.1.2",
+    "nx": "22.7.12",
     "prettier": "^3.0.0",
-    "typescript": "^5.5.0"
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

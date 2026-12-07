@@ -1,12 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { TowerRepository } from '../ports/tower.repository';
-import { FieldRecalculationService, FieldMeasurements } from '../../domain/services/field-recalculation.service';
-import { StayGeometryService } from '../../domain/services/stay-geometry.service';
-import { Tower } from '../../domain/entities/tower.entity';
-import { LegId } from '../../domain/entities/leg.entity';
-import { ElementId } from '../../domain/entities/tower-element.entity';
-import { SurveyPoint } from '../../domain/entities/survey-point.entity';
-import { CaissonFoundation, FootingFoundation } from '../../domain/entities/foundation.entity';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { TowerRepository } from "../ports/tower.repository";
+import {
+  FieldRecalculationService,
+  FieldMeasurements,
+} from "../../domain/services/field-recalculation.service";
+import { StayGeometryService } from "../../domain/services/stay-geometry.service";
+import { Tower } from "../../domain/entities/tower.entity";
+import { LegId } from "../../domain/entities/leg.entity";
+import { ElementId } from "../../domain/entities/tower-element.entity";
+import { SurveyPoint } from "../../domain/entities/survey-point.entity";
+import {
+  CaissonFoundation,
+  FootingFoundation,
+} from "../../domain/entities/foundation.entity";
 
 export interface LegFieldInput {
   legId: LegId;
@@ -45,7 +51,7 @@ export class RecalculateWithFieldDataUseCase {
     }
 
     tower.version += 1;
-    tower.dataSource = 'RECALCULATED';
+    tower.dataSource = "RECALCULATED";
 
     return this.towerRepository.update(tower);
   }
@@ -59,45 +65,82 @@ export class RecalculateWithFieldDataUseCase {
 
       const foundationHeight = this.getFoundationHeight(tower, legField.legId);
       const theoretical = leg.theoreticalData ?? {};
-      this.recalcService.recalculateLeg(theoretical, legField.measurements, foundationHeight);
+      this.recalcService.recalculateLeg(
+        theoretical,
+        legField.measurements,
+        foundationHeight,
+      );
 
       leg.fieldData = legField.measurements;
-      leg.dataSource = 'FIELD';
+      leg.dataSource = "FIELD";
       leg.surveyPoint = new SurveyPoint(
-        legField.measurements.naturalElevation ?? theoretical.naturalElevation ?? 0,
-        legField.measurements.concreteCastingElevation ?? theoretical.concreteCastingElevation ?? 0,
+        legField.measurements.naturalElevation ??
+          theoretical.naturalElevation ??
+          0,
+        legField.measurements.concreteCastingElevation ??
+          theoretical.concreteCastingElevation ??
+          0,
         legField.measurements.distance ?? theoretical.distance ?? 0,
       );
     }
   }
 
-  private applyElementFieldData(tower: Tower, elements: ElementFieldInput[]): void {
+  private applyElementFieldData(
+    tower: Tower,
+    elements: ElementFieldInput[],
+  ): void {
     for (const elField of elements) {
       const el = tower.getElement(elField.elementId);
       if (!el) continue;
 
       const theoretical = el.theoreticalData ?? {};
 
-      if (elField.elementId === 'MC') {
-        const foundationHeight = this.getElementFoundationHeight(tower, elField.elementId);
-        this.recalcService.recalculateLeg(theoretical, elField.measurements, foundationHeight);
+      if (elField.elementId === "MC") {
+        const foundationHeight = this.getElementFoundationHeight(
+          tower,
+          elField.elementId,
+        );
+        this.recalcService.recalculateLeg(
+          theoretical,
+          elField.measurements,
+          foundationHeight,
+        );
       } else {
-        this.recalcService.recalculateStay(theoretical, elField.measurements, tower.Hu);
+        this.recalcService.recalculateStay(
+          theoretical,
+          elField.measurements,
+          tower.Hu,
+        );
         this.applyTerrainCorrection(el, elField.measurements);
       }
 
       el.fieldData = elField.measurements;
-      el.dataSource = 'FIELD';
+      el.dataSource = "FIELD";
 
-      const Nc = elField.measurements.naturalElevation ?? theoretical.naturalElevation ?? 0;
-      const Ncc = elField.measurements.concreteCastingElevation ?? theoretical.concreteCastingElevation ?? 0;
+      const Nc =
+        elField.measurements.naturalElevation ??
+        theoretical.naturalElevation ??
+        0;
+      const Ncc =
+        elField.measurements.concreteCastingElevation ??
+        theoretical.concreteCastingElevation ??
+        0;
       const dist = elField.measurements.distance ?? theoretical.distance ?? 0;
       el.surveyPoint = new SurveyPoint(Nc, Ncc, dist);
 
-      if (elField.measurements.stayHorizontalAngleDeg != null || elField.measurements.stayInclinationAngleDeg != null) {
+      if (
+        elField.measurements.stayHorizontalAngleDeg != null ||
+        elField.measurements.stayInclinationAngleDeg != null
+      ) {
         el.stay = {
-          horizontalAngleDeg: elField.measurements.stayHorizontalAngleDeg ?? el.stay?.horizontalAngleDeg ?? 0,
-          inclinationAngleDeg: elField.measurements.stayInclinationAngleDeg ?? el.stay?.inclinationAngleDeg ?? 0,
+          horizontalAngleDeg:
+            elField.measurements.stayHorizontalAngleDeg ??
+            el.stay?.horizontalAngleDeg ??
+            0,
+          inclinationAngleDeg:
+            elField.measurements.stayInclinationAngleDeg ??
+            el.stay?.inclinationAngleDeg ??
+            0,
         };
       }
     }
@@ -108,12 +151,28 @@ export class RecalculateWithFieldDataUseCase {
    * Stores the result in el.anchorPoint (terrainAdjusted = true).
    * If inputs are incomplete, sets a partial anchorPoint with terrainAdjusted = false.
    */
-  private applyTerrainCorrection(el: import('../../domain/entities/tower-element.entity').TowerElement, m: FieldMeasurements): void {
-    const { cotaPF, referencePoint5m: P5, distanceToCC: XCC, elevFixation, stayTangent, distance: distProj } = m;
+  private applyTerrainCorrection(
+    el: import("../../domain/entities/tower-element.entity").TowerElement,
+    m: FieldMeasurements,
+  ): void {
+    const {
+      cotaPF,
+      referencePoint5m: P5,
+      distanceToCC: XCC,
+      elevFixation,
+      stayTangent,
+      distance: distProj,
+    } = m;
 
     if (cotaPF == null) return;
 
-    if (P5 != null && XCC != null && elevFixation != null && stayTangent != null && distProj != null) {
+    if (
+      P5 != null &&
+      XCC != null &&
+      elevFixation != null &&
+      stayTangent != null &&
+      distProj != null
+    ) {
       const result = this.stayGeometry.computeTerrainPipeline({
         cotaPF,
         P5,
@@ -142,18 +201,23 @@ export class RecalculateWithFieldDataUseCase {
       const g = leg.foundation.geometry;
       return g.shaftHeight + g.frustumHeight + g.baseHeight;
     }
-    if (leg.foundation instanceof FootingFoundation) return leg.foundation.geometry.height;
+    if (leg.foundation instanceof FootingFoundation)
+      return leg.foundation.geometry.height;
     return 0;
   }
 
-  private getElementFoundationHeight(tower: Tower, elementId: ElementId): number {
+  private getElementFoundationHeight(
+    tower: Tower,
+    elementId: ElementId,
+  ): number {
     const el = tower.getElement(elementId);
     if (!el?.foundation) return 0;
     if (el.foundation instanceof CaissonFoundation) {
       const g = el.foundation.geometry;
       return g.shaftHeight + g.frustumHeight + g.baseHeight;
     }
-    if (el.foundation instanceof FootingFoundation) return el.foundation.geometry.height;
+    if (el.foundation instanceof FootingFoundation)
+      return el.foundation.geometry.height;
     return 0;
   }
 }

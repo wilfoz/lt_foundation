@@ -1,0 +1,91 @@
+schema: spec-driven
+
+context: |
+  Projeto: sistema web de cálculo, validação e emissão de planilhas de fundações
+  de Torres de Linha de Transmissão (LT). Substitui planilhas manuais por uma
+  aplicação com pipeline híbrido de IA para ingestão de documentos de engenharia.
+
+  Fonte de verdade de negócio: Docs/.specs/ (specs numeradas NN_DOMINIO.md,
+  índice em 00_INDEX.md). Regras RN-###, validações V-###, critérios de aceite
+  CA-###, endpoints EP-###. A spec de negócio vence o design da change; quando o
+  código diverge da spec, pare e pergunte — não normalize em silêncio.
+
+  Stack (Docs/.specs/05_ARCHITECTURE_AND_STACK.md):
+  - Frontend: Angular v20+ (standalone, Signals, control flow @if/@for), Tailwind CSS v3+
+  - Backend: NestJS (TypeScript strict), Clean Architecture + DDD + Hexagonal
+  - Banco: PostgreSQL 16, ORM Prisma (Decimal nativo, migrations versionadas)
+  - Monorepo: Nx sobre npm workspaces (apps/api, apps/web, apps/ocr-service,
+    libs/*). Projetos Nx: @lt/api, @lt/web, @lt/domain, @lt/shared-dtos. Targets
+    inferidos dos scripts de cada package.json; o gate roda via nx (run-many/
+    affected -t lint test build) e nx format. @lt/domain (motor de cálculo /
+    entidades puras) tem lint + test (Jest/ts-jest) + build.
+  - Storage: S3-compatible (MinIO local). Testes: Jest + Testcontainers (api/libs),
+    Karma/Jasmine (web via ng test), Playwright (E2E). Logging estruturado Pino.
+  - IA: Roboflow (detecção de regiões/layout) + Google Document AI (OCR). Ambos
+    atrás de ports; o domínio nunca conhece essas APIs.
+
+  Arquitetura:
+  - Clean Architecture por bounded context em apps/api/src/modules/<context>/
+    {domain,application,infrastructure,presentation}. Domínio sem dependência de
+    framework. Ports em application/ports/, adapters em infrastructure/adapters/.
+  - Bounded contexts: auth, work (obra — raiz), tower-catalog, project-ingestion,
+    validation, foundation-design, survey, spreadsheet-emission.
+  - Pipeline de ingestão assíncrono orquestrado por jobs: Upload → classificação →
+    Roboflow → OCR → parser interno → fila de validação humana → persistência →
+    cálculo.
+
+  Regras absolutas:
+  - RN-207: nenhum dado extraído automaticamente por IA persiste no domínio sem
+    aprovação humana. RN-304: toda edição humana é auditada (quem, quando,
+    antes/depois). Tabelas de auditoria são append-only.
+  - Grandezas físicas e valores de negócio em Decimal/NUMERIC, nunca float.
+  - Ausência de dado é estado de primeira classe: distinguir zero, não-informado
+    e não-aplicável; nunca converter pendência em zero silencioso.
+  - Torre autoportante: exatamente 4 pernas (A/B/C/D). Estaiada: 1-2 mastros
+    centrais + 4 estais. Cálculo bloqueado se entrada obrigatória ausente (RN-006).
+    Emissão final bloqueada se qualquer validação BLOQUEANTE ativa (V-016).
+  - Motor de cálculo determinístico: sem relógio nem aleatoriedade.
+
+  Convenções de idioma:
+  - Código em inglês (identificadores, classes, métodos, pastas, rotas, tabelas,
+    campos JSON). Mapa canônico pt-BR → inglês em 05_ARCHITECTURE_AND_STACK.md §6.1.
+    Siglas do setor (LT, OPGW, UTS, stub) não se traduzem.
+  - Português do Brasil: comentários, mensagens de erro e texto ao usuário,
+    descrições de testes (describe/it), cenários de specs, artefatos OpenSpec e
+    mensagens de commit.
+
+  Pendências a não assumir sem confirmar: modelos Roboflow (workspace/model por
+  documentType), provider OCR definitivo, política de soft-delete e SSO/LDAP.
+  Tratar valores marcados "unknown" nas specs como hipótese, não regra.
+
+rules:
+  proposal:
+    - Referenciar os IDs (RN/V/CA) das specs em Docs/.specs/ que a change cobre
+    - Declarar explicitamente o que está fora de escopo
+  specs:
+    - Escrever em português do Brasil, usando os termos dos glossários das specs
+    - Toda regra derivada das specs de negócio cita seu ID RN-### de origem
+    - Identificadores de código em inglês mesmo dentro de specs em pt-BR
+  tasks:
+    - Agrupar tasks por entregável coeso; um commit por grupo concluído
+    - "Seguir TDD: a task de teste antecede a task de implementação correspondente"
+
+operations:
+  apply:
+    guidance:
+      - Antes de cada task, leia sua definição, os specs e o design relacionados e
+        as dependências das tasks anteriores; formule um plano curto antes de
+        implementar.
+      - Implemente sem gambiarras, seguindo Clean Architecture/Hexagonal, Decimal
+        para grandezas numéricas, ausência != zero, código em inglês com
+        comentários e textos de interface em pt-BR.
+      - Ao concluir cada grupo de tasks, acione o agente task-reviewer sobre as
+        alterações do grupo e corrija os apontamentos antes de marcar o grupo como
+        completo.
+      - Faça um commit por grupo de tasks concluído (Conventional Commits).
+      - Ao final da implementação, rode a skill executar-qa e só proponha o archive
+        com o QA aprovado.
+  archive:
+    guidance:
+      - Sincronize os specs delta nas specs consolidadas antes de mover a change.
+      - Resuma o resultado do arquivamento antes de encerrar.

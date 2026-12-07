@@ -1,6 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { DocumentType, ProjectType } from '../../domain/entities/project-document.entity';
-import { DocumentParserPort, ParsedProjectData } from '../../application/ports/document-parser.port';
+import { Injectable } from "@nestjs/common";
+import {
+  DocumentType,
+  ProjectType,
+} from "../../domain/entities/project-document.entity";
+import {
+  DocumentParserPort,
+  ParsedProjectData,
+} from "../../application/ports/document-parser.port";
 
 /**
  * Stub — PDF parsing requires integration with a PDF extraction library (e.g. pdf-parse, pdfjs-dist).
@@ -13,7 +19,7 @@ export class PdfParserAdapter implements DocumentParserPort {
     documentType: DocumentType,
     _projectType: ProjectType,
   ): Promise<ParsedProjectData> {
-    if (documentType !== 'PDF') {
+    if (documentType !== "PDF") {
       throw new Error(`PdfParserAdapter does not handle ${documentType}`);
     }
 
@@ -22,7 +28,9 @@ export class PdfParserAdapter implements DocumentParserPort {
       legs: [],
       elements: [],
       confidence: 0,
-      warnings: ['PDF parsing not yet implemented — please fill all fields manually in the validation step'],
+      warnings: [
+        "PDF parsing not yet implemented — please fill all fields manually in the validation step",
+      ],
     };
   }
 }

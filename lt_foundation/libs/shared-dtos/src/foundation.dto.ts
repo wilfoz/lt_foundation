@@ -1,4 +1,4 @@
-export type FoundationKind = 'CAISSON' | 'FOOTING';
+export type FoundationKind = "CAISSON" | "FOOTING";
 
 export interface CaissonGeometryDto {
   shaftDiameter: number;

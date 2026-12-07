@@ -1,0 +1,30 @@
+#!/bin/sh
+# pre-push — rede de segurança rápida (Nx): format:check + lint dos projetos AFETADOS
+# vs a base (origin/main, senão HEAD~1). Fecha a armadilha do format:check vacuamente
+# verde e só olha o que mudou. Test e build ficam fora de propósito (custo) — rode a
+# Definition of Done completa (npm run gate) antes da PR.
+# O hook se localiza e roda a partir da pasta do projeto (onde está o nx.json).
+# Escape pontual: git push --no-verify (diga na PR).
+
+hook_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+project_dir=$(dirname -- "$hook_dir")
+cd "$project_dir" || exit 0
+
+if git rev-parse --verify --quiet origin/main >/dev/null; then
+  base=origin/main
+else
+  base=HEAD~1
+  echo "⚠ pre-push: origin/main não encontrado; usando $base como base do nx affected."
+fi
+
+fail=0
+npx nx format:check --base="$base" || fail=1
+npx nx affected -t lint --base="$base" || fail=1
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "✗ pre-push falhou. Rode localmente (na pasta do projeto):"
+  echo "    npx nx format:write --base=$base  &&  npx nx affected -t lint --base=$base"
+  exit 1
+fi
+exit 0

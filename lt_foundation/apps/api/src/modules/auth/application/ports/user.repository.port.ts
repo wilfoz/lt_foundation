@@ -1,4 +1,4 @@
-import { UserEntity } from '../../domain/entities/user.entity';
+import { UserEntity } from "../../domain/entities/user.entity";
 
 export interface UserRepositoryPort {
   findByEmail(email: string): Promise<UserEntity | null>;
@@ -6,4 +6,4 @@ export interface UserRepositoryPort {
   updateLastLogin(id: string, at: Date): Promise<void>;
 }
 
-export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
+export const USER_REPOSITORY = Symbol("USER_REPOSITORY");

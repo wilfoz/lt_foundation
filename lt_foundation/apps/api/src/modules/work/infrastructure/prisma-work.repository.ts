@@ -1,7 +1,11 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../shared/prisma.service';
-import { WorkRepositoryPort, CreateWorkInput, WorkListFilters } from '../application/ports/work.repository.port';
-import { WorkEntity, WorkStatus } from '../domain/entities/work.entity';
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../../../shared/prisma.service";
+import {
+  WorkRepositoryPort,
+  CreateWorkInput,
+  WorkListFilters,
+} from "../application/ports/work.repository.port";
+import { WorkEntity, WorkStatus } from "../domain/entities/work.entity";
 
 @Injectable()
 export class PrismaWorkRepository implements WorkRepositoryPort {
@@ -17,7 +21,9 @@ export class PrismaWorkRepository implements WorkRepositoryPort {
     return row ? this.toEntity(row) : null;
   }
 
-  async findAll(filters?: WorkListFilters): Promise<{ items: WorkEntity[]; total: number }> {
+  async findAll(
+    filters?: WorkListFilters,
+  ): Promise<{ items: WorkEntity[]; total: number }> {
     const where = filters?.status ? { status: filters.status } : {};
     const page = filters?.page ?? 1;
     const pageSize = filters?.pageSize ?? 20;
@@ -25,7 +31,7 @@ export class PrismaWorkRepository implements WorkRepositoryPort {
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.work.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
@@ -36,7 +42,10 @@ export class PrismaWorkRepository implements WorkRepositoryPort {
   }
 
   async updateStatus(id: string, status: WorkStatus): Promise<WorkEntity> {
-    const row = await this.prisma.work.update({ where: { id }, data: { status } });
+    const row = await this.prisma.work.update({
+      where: { id },
+      data: { status },
+    });
     return this.toEntity(row);
   }
 

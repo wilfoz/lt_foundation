@@ -1,0 +1,32 @@
+#!/bin/sh
+# pre-commit — verifica formatação (Prettier) nos arquivos staged DESTE projeto.
+# Só VERIFICA: não corrige nem re-adiciona, para preservar staging parcial (git add -p).
+# Robusto à topologia: o repositório git fica em foundation/ e este projeto é um
+# subdiretório (prefixo lt_foundation/). O hook se localiza, roda a partir da pasta
+# do projeto (package.json, node_modules, .prettierignore) e obtém o prefixo via git
+# para evitar divergência de formato de caminho (/c/... vs C:/...).
+# Escape pontual: git commit --no-verify (diga na PR).
+
+hook_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+project_dir=$(dirname -- "$hook_dir")
+cd "$project_dir" || exit 0
+
+prefix=$(git rev-parse --show-prefix)   # ex.: "lt_foundation/" (ou "" se projeto == raiz)
+
+# staged é relativo à raiz do git; limita a este projeto e remove o prefixo.
+staged=$(git diff --cached --name-only --diff-filter=ACMR \
+  | { [ -n "$prefix" ] && grep "^$prefix" || cat; } \
+  | sed "s|^$prefix||")
+[ -z "$staged" ] && exit 0
+
+# -n 40: processa em lotes para não estourar o limite de linha de comando do
+# Windows (cmd.exe ~8191 chars) quando há muitos arquivos staged. xargs retorna
+# != 0 se qualquer lote falhar.
+printf '%s\n' "$staged" | xargs -n 40 npx prettier --check --ignore-unknown
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "✗ Prettier: formatação pendente. Corrija e re-adicione:"
+  echo "    npx prettier --write <arquivos>  &&  git add <arquivos>"
+  exit 1
+fi
+exit 0

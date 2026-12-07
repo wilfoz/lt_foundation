@@ -1,4 +1,4 @@
-import { Point2D } from '@lt/shared-dtos';
+import { Point2D } from "@lt/shared-dtos";
 
 export interface FootingCorners {
   s1: Point2D;
@@ -8,7 +8,13 @@ export interface FootingCorners {
 }
 
 export class FootingLocationCalculator {
-  compute(centerX: number, centerY: number, length: number, width: number, azimuthDeg: number): FootingCorners {
+  compute(
+    centerX: number,
+    centerY: number,
+    length: number,
+    width: number,
+    azimuthDeg: number,
+  ): FootingCorners {
     const theta = (azimuthDeg * Math.PI) / 180;
     const dx = length / 2;
     const dy = width / 2;
@@ -16,10 +22,22 @@ export class FootingLocationCalculator {
     const sinT = Math.sin(theta);
 
     return {
-      s1: { x: centerX + dx * cosT - dy * sinT, y: centerY + dx * sinT + dy * cosT },
-      s2: { x: centerX - dx * cosT - dy * sinT, y: centerY - dx * sinT + dy * cosT },
-      s3: { x: centerX - dx * cosT + dy * sinT, y: centerY - dx * sinT - dy * cosT },
-      s4: { x: centerX + dx * cosT + dy * sinT, y: centerY + dx * sinT - dy * cosT },
+      s1: {
+        x: centerX + dx * cosT - dy * sinT,
+        y: centerY + dx * sinT + dy * cosT,
+      },
+      s2: {
+        x: centerX - dx * cosT - dy * sinT,
+        y: centerY - dx * sinT + dy * cosT,
+      },
+      s3: {
+        x: centerX - dx * cosT + dy * sinT,
+        y: centerY - dx * sinT - dy * cosT,
+      },
+      s4: {
+        x: centerX + dx * cosT + dy * sinT,
+        y: centerY + dx * sinT - dy * cosT,
+      },
     };
   }
 }

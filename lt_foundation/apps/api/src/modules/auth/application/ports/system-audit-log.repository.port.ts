@@ -11,4 +11,6 @@ export interface SystemAuditLogRepositoryPort {
   create(input: CreateAuditLogInput): Promise<void>;
 }
 
-export const SYSTEM_AUDIT_LOG_REPOSITORY = Symbol('SYSTEM_AUDIT_LOG_REPOSITORY');
+export const SYSTEM_AUDIT_LOG_REPOSITORY = Symbol(
+  "SYSTEM_AUDIT_LOG_REPOSITORY",
+);

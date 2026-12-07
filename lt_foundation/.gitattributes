@@ -1,0 +1,15 @@
+# Normaliza finais de linha: LF no repositório para texto/código.
+# Evita churn CRLF↔LF no Windows e mantém o Prettier (endOfLine: lf) consistente.
+* text=auto eol=lf
+
+# Binários — não normalizar.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.xlsx binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

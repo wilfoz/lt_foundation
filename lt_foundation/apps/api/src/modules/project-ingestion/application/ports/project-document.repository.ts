@@ -1,4 +1,4 @@
-import { ProjectDocument } from '../../domain/entities/project-document.entity';
+import { ProjectDocument } from "../../domain/entities/project-document.entity";
 
 export abstract class ProjectDocumentRepository {
   abstract save(doc: ProjectDocument): Promise<ProjectDocument>;

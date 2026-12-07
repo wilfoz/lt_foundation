@@ -1,0 +1,31 @@
+# Dependências e saídas de build
+node_modules/
+dist/
+build/
+coverage/
+.angular/
+.nx/
+
+# Lockfiles e gerados
+package-lock.json
+*.generated.ts
+apps/api/prisma/migrations/
+
+# Artefatos e dados que não devem ser formatados
+templates/
+*.min.js
+*.min.css
+insomnia-collection.json
+
+# OpenSpec e specs mantêm formatação própria (tabelas, deltas)
+openspec/changes/**/specs/**
+
+# Instruções geradas pelo OpenSpec (regeneradas por `openspec update` — não formatar)
+.agents/
+.claude/skills/openspec/
+.claude/skills/openspec-apply-change/
+.claude/skills/openspec-archive-change/
+.claude/skills/openspec-explore/
+.claude/skills/openspec-propose/
+.claude/skills/openspec-sync-specs/
+.claude/skills/openspec-update-change/

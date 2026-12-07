@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import * as fs from 'fs/promises';
-import * as path from 'path';
-import { v4 as uuidv4 } from 'uuid';
-import { PrismaService } from '../../../shared/prisma.service';
+import { Injectable } from "@nestjs/common";
+import * as fs from "fs/promises";
+import * as path from "path";
+import { v4 as uuidv4 } from "uuid";
+import { PrismaService } from "../../../shared/prisma.service";
 
-export type DocumentFileType = 'PDF' | 'XLS' | 'DWG';
+export type DocumentFileType = "PDF" | "XLS" | "DWG";
 
-const UPLOAD_DIR = process.env['UPLOAD_DIR'] ?? './uploads/obras';
+const UPLOAD_DIR = process.env["UPLOAD_DIR"] ?? "./uploads/obras";
 
 @Injectable()
 export class PrismaWorkDocumentRepository {
@@ -15,8 +15,14 @@ export class PrismaWorkDocumentRepository {
   async findByWorkId(workId: string) {
     return this.prisma.workDocument.findMany({
       where: { workId },
-      orderBy: { uploadedAt: 'desc' },
-      select: { id: true, fileName: true, fileType: true, pipelineStatus: true, uploadedAt: true },
+      orderBy: { uploadedAt: "desc" },
+      select: {
+        id: true,
+        fileName: true,
+        fileType: true,
+        pipelineStatus: true,
+        uploadedAt: true,
+      },
     });
   }
 
@@ -40,7 +46,13 @@ export class PrismaWorkDocumentRepository {
         storageKey,
         uploadedById: params.uploadedById,
       },
-      select: { id: true, fileName: true, fileType: true, pipelineStatus: true, uploadedAt: true },
+      select: {
+        id: true,
+        fileName: true,
+        fileType: true,
+        pipelineStatus: true,
+        uploadedAt: true,
+      },
     });
   }
 }

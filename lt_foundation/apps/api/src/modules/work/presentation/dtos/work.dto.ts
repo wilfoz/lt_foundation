@@ -1,19 +1,19 @@
-import { IsString, IsNotEmpty, IsOptional, IsEnum } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { WorkStatus } from '../../domain/entities/work.entity';
+import { IsString, IsNotEmpty, IsOptional, IsEnum } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { WorkStatus } from "../../domain/entities/work.entity";
 
 export class CreateWorkDto {
-  @ApiProperty({ example: 'LT 500kV Xingu – Estreito' })
+  @ApiProperty({ example: "LT 500kV Xingu – Estreito" })
   @IsString()
   @IsNotEmpty()
   name!: string;
 
-  @ApiProperty({ example: 'LT-500-XIN-001' })
+  @ApiProperty({ example: "LT-500-XIN-001" })
   @IsString()
   @IsNotEmpty()
   contractNumber!: string;
 
-  @ApiPropertyOptional({ example: 'Pará / Maranhão' })
+  @ApiPropertyOptional({ example: "Pará / Maranhão" })
   @IsOptional()
   @IsString()
   description?: string;

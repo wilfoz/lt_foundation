@@ -3,32 +3,35 @@
 > Frontend: Angular v20+ + Tailwind. Backend: NestJS módulo `tower-catalog` + `foundation-design`. Ver `05_ARCHITECTURE_AND_STACK.md`.
 
 ## 1. Objetivo
+
 Especificar o subdomínio de torres **autoportantes**, com 4 pernas (A/B/C/D), onde cada perna pode receber um tipo de fundação distinto do catálogo de projeto (BR, TCB, S, SES, EST, ESTH — ver `55_CATALOGO_FUNDACOES.md`). O catálogo de fundações é **definido pelo usuário no momento do upload do projeto**: para cada tipo o usuário informa o nome (ex.: `TCB`), a condição de solo e o tamanho (`I`, `II`, `III`, `IV`, `V`, `IA`, `IIA`, `IIIA`, `R`, `E`), vinculados ao tipo de torre (ex.: `N5SL`).
 
 ## 2. Escopo
+
 **In scope**: cadastro, seleção de fundação por perna, cálculos (volumes + armação), locação por perna, validações, emissão de formulários ENG.
 
 **Out of scope**: torre estaiada (ver `30_ESTAIADAS.md`); cálculo estrutural da torre.
 
 ## 3. Glossário
+
 Ver `10_DOMAIN_OVERVIEW.md`. Termos exclusivos desta spec:
 
-| Termo PT-BR | EN (código) | Definição |
-|-------------|-------------|-----------|
-| Perna A/B/C/D | `Leg` | Apoio estrutural; posicionamento sentido horário a partir do alinhamento da LT. |
-| Armação | `reinforcement` | Conjunto de barras de aço (posições N1–N4) da fundação, com bitola, quantidade, comprimento e peso. |
-| Posição de Ferro | `ironPosition` | Identificador de posição da barra na armação (N1, N2, N3, N4). |
-| Bitola | `barDiameter` | Diâmetro nominal da barra de aço em mm. |
-| Estribo | `stirrup` | Armadura transversal de confinamento da armação. |
-| Espira | `coil` | Volta da armadura helicoidal em tubulões. |
-| Fuste | `shaft` | Coluna vertical de concreto que conecta o bloco ao stub. |
-| Cota CC | `caveCenterElevation` | Cota do Centro da Cava (referência topográfica). |
-| Cota PC | `referenceControlPoint` | Cota do Ponto de Controle = 100.0m (referência absoluta de nivelamento). |
-| Cota Ref | `referenceElevation` | Cota de referência topográfica auxiliar. |
-| DH | `horizontalDiff` | Desnível Horizontal entre dois pontos topográficos. |
-| Afloramento Rocha | `rockOutcrop` | Exposição natural da rocha; diferença `Cota_Topo - Cota_Base`. |
-| Equipamento de Medição | `measurementEquipment` | Instrumento topográfico com certificado de calibração. |
-| Formulário ENG | `engineeringForm` | Documento padronizado Form.ENG-XXX de controle de campo. |
+| Termo PT-BR            | EN (código)             | Definição                                                                                           |
+| ---------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
+| Perna A/B/C/D          | `Leg`                   | Apoio estrutural; posicionamento sentido horário a partir do alinhamento da LT.                     |
+| Armação                | `reinforcement`         | Conjunto de barras de aço (posições N1–N4) da fundação, com bitola, quantidade, comprimento e peso. |
+| Posição de Ferro       | `ironPosition`          | Identificador de posição da barra na armação (N1, N2, N3, N4).                                      |
+| Bitola                 | `barDiameter`           | Diâmetro nominal da barra de aço em mm.                                                             |
+| Estribo                | `stirrup`               | Armadura transversal de confinamento da armação.                                                    |
+| Espira                 | `coil`                  | Volta da armadura helicoidal em tubulões.                                                           |
+| Fuste                  | `shaft`                 | Coluna vertical de concreto que conecta o bloco ao stub.                                            |
+| Cota CC                | `caveCenterElevation`   | Cota do Centro da Cava (referência topográfica).                                                    |
+| Cota PC                | `referenceControlPoint` | Cota do Ponto de Controle = 100.0m (referência absoluta de nivelamento).                            |
+| Cota Ref               | `referenceElevation`    | Cota de referência topográfica auxiliar.                                                            |
+| DH                     | `horizontalDiff`        | Desnível Horizontal entre dois pontos topográficos.                                                 |
+| Afloramento Rocha      | `rockOutcrop`           | Exposição natural da rocha; diferença `Cota_Topo - Cota_Base`.                                      |
+| Equipamento de Medição | `measurementEquipment`  | Instrumento topográfico com certificado de calibração.                                              |
+| Formulário ENG         | `engineeringForm`       | Documento padronizado Form.ENG-XXX de controle de campo.                                            |
 
 ## 4. Entidades de Domínio (DDD)
 
@@ -115,22 +118,23 @@ ProjectCalculationParams
 
 ## 5. Inputs vs Outputs
 
-| Categoria | Input | Output |
-|-----------|-------|--------|
-| Upload de projeto | Tipos de fundação: nome, condição de solo, tamanho (I..E), tipo de torre | `ProjectFoundationCatalogItem` por projeto |
-| Parâmetros de projeto | stirrupsBase, shaftInclinationTangent (W), stirrupSpacing | `ProjectCalculationParams` por projeto |
-| Identificação | Nº Torre (ex.: 176/1), Tipo (ex.: N5SSE), Extensão (6.0), Hu | UUID interno + towerNumber |
-| Geometria horizontal | Ângulo de deflexão (11°09'15"D) | Bissetriz; ângulos por perna |
-| Coordenadas | UTM Este, Norte, Cota; Vão de Frente | Georreferenciamento |
-| Topografia | Cotas Nc(A..D), Ncc, Cota CC por perna | Afl, G, H_sub, NFC por perna |
-| Seleção | Código de fundação por perna (ex.: BR-N5SSE-VI) | `Foundation` por perna (do catálogo do projeto) |
-| Armação | Bitola por posição N1..N4 | Qtd, comprimentos, pesos por posição; total kg |
-| Stub | Tipo, locação Topo/Base | Locação do stub na fundação |
-| Equipamento | Nº equipamento, certificado, vencimento | Registro documental |
+| Categoria             | Input                                                                    | Output                                          |
+| --------------------- | ------------------------------------------------------------------------ | ----------------------------------------------- |
+| Upload de projeto     | Tipos de fundação: nome, condição de solo, tamanho (I..E), tipo de torre | `ProjectFoundationCatalogItem` por projeto      |
+| Parâmetros de projeto | stirrupsBase, shaftInclinationTangent (W), stirrupSpacing                | `ProjectCalculationParams` por projeto          |
+| Identificação         | Nº Torre (ex.: 176/1), Tipo (ex.: N5SSE), Extensão (6.0), Hu             | UUID interno + towerNumber                      |
+| Geometria horizontal  | Ângulo de deflexão (11°09'15"D)                                          | Bissetriz; ângulos por perna                    |
+| Coordenadas           | UTM Este, Norte, Cota; Vão de Frente                                     | Georreferenciamento                             |
+| Topografia            | Cotas Nc(A..D), Ncc, Cota CC por perna                                   | Afl, G, H_sub, NFC por perna                    |
+| Seleção               | Código de fundação por perna (ex.: BR-N5SSE-VI)                          | `Foundation` por perna (do catálogo do projeto) |
+| Armação               | Bitola por posição N1..N4                                                | Qtd, comprimentos, pesos por posição; total kg  |
+| Stub                  | Tipo, locação Topo/Base                                                  | Locação do stub na fundação                     |
+| Equipamento           | Nº equipamento, certificado, vencimento                                  | Registro documental                             |
 
 ## 6. Regras de Negócio
 
 ### Estrutura
+
 - **RN-101**: Toda torre autoportante possui **exatamente** 4 pernas A, B, C, D.
 - **RN-102**: Cada perna referencia **uma** fundação do catálogo.
 - **RN-103**: É permitido **misturar tipos** de fundação entre pernas (ex.: A/B com TCB; C/D com S).
@@ -142,6 +146,7 @@ ProjectCalculationParams
 - **RN-109**: Ncc ≥ max(Nc[A..D]) + Afl_min. Validar humanamente se vier de campo.
 
 ### Catálogo de Fundações por Projeto
+
 - **RN-110**: O catálogo de tipos de fundação é **definido por projeto** no momento do upload. Para cada tipo o usuário informa: nome do tipo (ex.: `TCB`), condição de solo, tamanho (`I`, `II`, `III`, `IV`, `V`, `IA`, `IIA`, `IIIA`, `R`, `E`) e tipo de torre ao qual se aplica (ex.: `N5SL`).
 - **RN-111**: O comportamento de cálculo de cada tipo é determinado pelo **prefixo do nome**:
   - `"BR"` → Bloco Ancorado em Rocha (fuste + bloco, afloramento de rocha)
@@ -155,6 +160,7 @@ ProjectCalculationParams
 - **RN-114**: Fundações de tipos diferentes podem ser atribuídas a pernas da mesma torre (ex.: A/B com TCB; C/D com S).
 
 ### Parâmetros de Cálculo por Projeto
+
 Os parâmetros abaixo são configuráveis por projeto (definidos no upload). Os valores abaixo são **referências típicas**, não constantes fixas:
 
 - **RD-101**: Cobrimento mínimo de concreto = **0.08 m** (constante física — não varia por projeto).
@@ -166,27 +172,29 @@ Os parâmetros abaixo são configuráveis por projeto (definidos no upload). Os 
 - **RD-107**: Tipo de aço por diâmetro: **CA-50** (Ø ≥ 8 mm) / **CA-60** (Ø = 6.3 mm) — norma ABNT, invariável.
 
 ### Equipamento
+
 - **RN-115**: Todo equipamento de medição deve possuir número de identificação, certificado de calibração e data de vencimento preenchidos (registro documental).
 
 ## 7. Validações
 
-| ID | Regra | Severidade | Condição |
-|----|-------|-----------|----------|
-| V-101 | Quantidade de pernas = 4 | Bloqueante | `legs.length != 4` |
-| V-102 | Tipo de fundação selecionado por perna | Bloqueante | `leg.foundation == null` |
-| V-103 | Cota Nc preenchida por perna | Bloqueante | `leg.Nc == null` |
-| V-104 | Ncc preenchida | Bloqueante | `Ncc == null` |
-| V-105 | Ângulo de deflexão dentro da faixa do projeto | Alerta | fora de faixa (faixa por tipo de torre — TODO confirmar) |
-| V-106 | Stub compatível com fundação escolhida | Bloqueante | incompatibilidade no catálogo |
-| V-107 | Afl ≥ mínimo do projeto | Alerta | `Afl < Afl_min` (Afl_min: TODO por tipo de torre) |
+| ID    | Regra                                           | Severidade | Condição                                                                            |
+| ----- | ----------------------------------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| V-101 | Quantidade de pernas = 4                        | Bloqueante | `legs.length != 4`                                                                  |
+| V-102 | Tipo de fundação selecionado por perna          | Bloqueante | `leg.foundation == null`                                                            |
+| V-103 | Cota Nc preenchida por perna                    | Bloqueante | `leg.Nc == null`                                                                    |
+| V-104 | Ncc preenchida                                  | Bloqueante | `Ncc == null`                                                                       |
+| V-105 | Ângulo de deflexão dentro da faixa do projeto   | Alerta     | fora de faixa (faixa por tipo de torre — TODO confirmar)                            |
+| V-106 | Stub compatível com fundação escolhida          | Bloqueante | incompatibilidade no catálogo                                                       |
+| V-107 | Afl ≥ mínimo do projeto                         | Alerta     | `Afl < Afl_min` (Afl_min: TODO por tipo de torre)                                   |
 | V-108 | Fundação referencia item do catálogo do projeto | Bloqueante | `leg.foundation.catalogItemId` não existe no `ProjectFoundationCatalogItem` da obra |
-| V-109 | Bitola existe na tabela de pesos | Bloqueante | `bitola ∉ {6.3, 8, 10, 12.5, 16, 20, 25, 32, 40}` mm |
-| V-110 | Vol.Esc ≥ Vol.Conc por fundação | Alerta | volume de escavação < volume de concreto |
-| V-111 | Parâmetros de cálculo do projeto preenchidos | Bloqueante | `ProjectCalculationParams` ausente na obra |
+| V-109 | Bitola existe na tabela de pesos                | Bloqueante | `bitola ∉ {6.3, 8, 10, 12.5, 16, 20, 25, 32, 40}` mm                                |
+| V-110 | Vol.Esc ≥ Vol.Conc por fundação                 | Alerta     | volume de escavação < volume de concreto                                            |
+| V-111 | Parâmetros de cálculo do projeto preenchidos    | Bloqueante | `ProjectCalculationParams` ausente na obra                                          |
 
 ## 8. Cálculos (resumo; detalhes em `60_CALCULOS_E_FORMULARIOS.md`)
 
 ### Geometria e Topografia
+
 - Bissetriz: `bis = deflexão / 2`
 - Ângulos por perna: derivados da bissetriz e do alinhamento da LT.
 - Afloramento por perna: `Afl_x = Ncc - Nc_x` (forma simplificada, L constante).
@@ -199,19 +207,20 @@ Os parâmetros abaixo são configuráveis por projeto (definidos no upload). Os 
 
 ### Tabela de Pesos do Aço (Referência — RD-107)
 
-| Bitola (mm) | Peso (kg/m) | Aço |
-|-------------|-------------|-----|
-| 6.3  | 0.245–0.252 | CA-60 |
-| 8.0  | 0.395       | CA-50 |
-| 10.0 | 0.628       | CA-50 |
-| 12.5 | 0.963–1.00  | CA-50 |
-| 16.0 | 1.60        | CA-50 |
-| 20.0 | 2.50        | CA-50 |
-| 25.0 | 4.00–4.07   | CA-50 |
-| 32.0 | 6.313       | CA-50 |
-| 40.0 | 9.865       | CA-50 |
+| Bitola (mm) | Peso (kg/m) | Aço   |
+| ----------- | ----------- | ----- |
+| 6.3         | 0.245–0.252 | CA-60 |
+| 8.0         | 0.395       | CA-50 |
+| 10.0        | 0.628       | CA-50 |
+| 12.5        | 0.963–1.00  | CA-50 |
+| 16.0        | 1.60        | CA-50 |
+| 20.0        | 2.50        | CA-50 |
+| 25.0        | 4.00–4.07   | CA-50 |
+| 32.0        | 6.313       | CA-50 |
+| 40.0        | 9.865       | CA-50 |
 
 ### Armação — Bloco Ancorado em Rocha (BR)
+
 ```
 // W e stirrupsBase vêm de ProjectCalculationParams (valores de referência: W=0.17126, base=14)
 // stirrupSpacing vem de ProjectCalculationParams (valor de referência: 0.15m)
@@ -228,6 +237,7 @@ Afl_rocha = Cota_Topo - Cota_Base
 ```
 
 ### Armação — Tubulão a Céu Aberto (TCB)
+
 ```
 // POS N1 — armadura vertical
 C_N1 = Cota_Escavação + Desnível - 0.13                  // comprimento vertical menos cobrimento
@@ -237,6 +247,7 @@ Qtd_espiras = ROUND(((Comp - 1.1) / stirrupSpacing) + stirrupsBase, 0)
 ```
 
 ### Armação — Sapata (S / SES)
+
 ```
 // POS N1 — armadura principal
 C_N1 = √((Cota_Pé - Cota_Ref)² + ((Cota_Pé - Cota_Ref) × incl)²) + 0.20
@@ -246,6 +257,7 @@ Qtd_estribos = ROUND(((Comp - 1.35) / stirrupSpacing), 1) + stirrupsBase
 ```
 
 ### Pesos (comuns a todos os tipos)
+
 ```
 C_total(N_x) = Qtd × C_unitário
 P_total(N_x) = C_total × peso_por_metro(bitola)     // tabela acima
@@ -257,6 +269,7 @@ P_total_arm  = Σ P_total(N1..N4)
 ### 9.1 Fluxo Principal — Projetar Fundação Autoportante
 
 **Fase 0 — Upload e configuração do projeto (uma vez por projeto):**
+
 1. Fazer upload do arquivo de projeto (PDF/Excel).
 2. Para cada tipo de fundação utilizado no projeto, informar:
    - Nome do tipo (ex.: `TCB`, `BR`, `S`)
@@ -265,25 +278,16 @@ P_total_arm  = Σ P_total(N1..N4)
    - Tipo de torre ao qual se aplica (ex.: `N5SSE`, `N5SL`)
 3. Confirmar parâmetros de cálculo do projeto (`stirrupsBase`, `shaftInclinationTangent` W, `stirrupSpacing`).
 
-**Fase 1 — Cadastro da torre:**
-4. Selecionar torre: Nº/Circuito, Tipo, Extensão, Hu.
-5. Informar ângulo de deflexão; inserir coordenadas UTM e vão de frente.
-6. Inserir cotas Nc(A..D), Ncc e Cota CC por perna.
+**Fase 1 — Cadastro da torre:** 4. Selecionar torre: Nº/Circuito, Tipo, Extensão, Hu. 5. Informar ângulo de deflexão; inserir coordenadas UTM e vão de frente. 6. Inserir cotas Nc(A..D), Ncc e Cota CC por perna.
 
-**Fase 2 — Seleção de fundação e cálculo:**
-7. Para cada perna, selecionar o código de fundação do catálogo do projeto (ex.: `BR-N5SSE-VI`).
-8. Para cada fundação, confirmar dimensões (L, D, d, H, Hs).
-9. Definir stub por perna (tipo, locação Topo/Base).
-10. Informar bitola por posição N1–N4.
-11. Registrar equipamento de medição (Nº, certificado, vencimento).
-12. Rodar motor de cálculo.
-13. Visualizar resultados: ângulos, Afl, G, H, NFC, volumes, armação (qtd/comprimento/peso N1–N4).
-14. Resolver validações; emitir formulários Form.ENG-*.
+**Fase 2 — Seleção de fundação e cálculo:** 7. Para cada perna, selecionar o código de fundação do catálogo do projeto (ex.: `BR-N5SSE-VI`). 8. Para cada fundação, confirmar dimensões (L, D, d, H, Hs). 9. Definir stub por perna (tipo, locação Topo/Base). 10. Informar bitola por posição N1–N4. 11. Registrar equipamento de medição (Nº, certificado, vencimento). 12. Rodar motor de cálculo. 13. Visualizar resultados: ângulos, Afl, G, H, NFC, volumes, armação (qtd/comprimento/peso N1–N4). 14. Resolver validações; emitir formulários Form.ENG-\*.
 
 ### 9.2 Fluxo Alternativo — Mistura de Tipos
+
 Em **9.4**, usuário pode escolher `TCB` para A/B e `S` para C/D. O sistema carrega inputs específicos por tipo sem perder estado das demais pernas.
 
 ## 10. UI/UX — Requisitos (Angular v20+ + Tailwind)
+
 - **Componente raiz**: `<tower-self-supporting-page>` (standalone, em `features/tower/`).
 - 4 cards Tailwind (`grid-cols-2 lg:grid-cols-4`); cada card é `<leg-foundation-card>` (standalone).
 - Estado por Signals: `tower = signal<TowerVM>()`, `legs = computed(() => tower().legs)`.
@@ -325,6 +329,7 @@ Em **9.4**, usuário pode escolher `TCB` para A/B e `S` para C/D. O sistema carr
   - `leg-controller.e2e-spec.ts`.
 
 ## 12. Critérios de Aceitação
+
 - **CA-101**: Torre com 4 pernas e tipos de fundação distintos por perna pode ser cadastrada.
 - **CA-102**: Cálculo retorna Afl, G, H, NFC, volumes e armação (N1–N4 com pesos) por perna.
 - **CA-103**: Mudar fundação em uma perna não invalida as demais.
@@ -336,6 +341,7 @@ Em **9.4**, usuário pode escolher `TCB` para A/B e `S` para C/D. O sistema carr
 - **CA-109**: `towerNumber` e `id` (UUID) são campos distintos; busca por `towerNumber = "176/1"` retorna a torre correta.
 
 ## 13. TODO / Pendências
+
 - Lista completa de tipos de torre autoportante com faixas de deflexão: TODO confirmar além de N5SSE / N5SA1 / N5SSL.
 - Espaçamento de espiras para TCB (autoportante): TODO confirmar (estaiada usa 0.2m; autoportante pode diferir).
 - Faixas numéricas de validações V-105 e V-107 (Afl_min por tipo): TODO.

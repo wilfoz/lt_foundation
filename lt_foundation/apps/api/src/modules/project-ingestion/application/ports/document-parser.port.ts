@@ -1,4 +1,7 @@
-import { DocumentType, ProjectType } from '../../domain/entities/project-document.entity';
+import {
+  DocumentType,
+  ProjectType,
+} from "../../domain/entities/project-document.entity";
 
 export interface ParsedProjectData {
   towerParams: Record<string, unknown>;

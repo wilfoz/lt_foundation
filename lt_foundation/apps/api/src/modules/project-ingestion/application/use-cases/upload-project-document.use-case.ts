@@ -1,8 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
-import { ProjectDocument, DocumentType, ProjectType } from '../../domain/entities/project-document.entity';
-import { DocumentStoragePort } from '../ports/document-storage.port';
-import { ProjectDocumentRepository } from '../ports/project-document.repository';
+import { Injectable } from "@nestjs/common";
+import { v4 as uuidv4 } from "uuid";
+import {
+  ProjectDocument,
+  DocumentType,
+  ProjectType,
+} from "../../domain/entities/project-document.entity";
+import { DocumentStoragePort } from "../ports/document-storage.port";
+import { ProjectDocumentRepository } from "../ports/project-document.repository";
 
 export interface UploadProjectDocumentInput {
   filename: string;
