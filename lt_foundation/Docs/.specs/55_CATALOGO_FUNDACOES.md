@@ -377,5 +377,5 @@ npm run prisma:seed
 - Dados completos N5SEM e demais torres estaiadas: TODO (apenas N5SEL está mapeado completamente na §7 como referência).
 - Critério de compatibilidade stub × fundação (tabela de seções): TODO confirmar com engenharia.
 - Política de versionamento por obra: TODO definir quando incrementa major vs minor.
-- Spec 10 (`DOMAIN_OVERVIEW`): enum `FoundationType` usa valores fixos — TODO avaliar substituição por string por obra alinhada com `typePrefix` do catálogo.
+- ~~Spec 10 (`DOMAIN_OVERVIEW`): enum `FoundationType` usa valores fixos~~ — **RESOLVIDO (2026-12-06)**: spec 10 §5.4 usa `string` por obra, alinhado ao `typePrefix` do catálogo (RN-224).
 - Spec 30 (`ESTAIADAS`): referencia prefixos como `TCBM`, `TCBE` como fixos — TODO atualizar para indicar que são exemplos por projeto.
