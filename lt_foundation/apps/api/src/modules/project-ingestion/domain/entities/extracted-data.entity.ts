@@ -1,12 +1,12 @@
-import { TowerClassification } from '../../../foundation-design/domain/entities/tower.entity';
-import { LegId } from '../../../foundation-design/domain/entities/leg.entity';
-import { ElementId } from '../../../foundation-design/domain/entities/tower-element.entity';
+import { TowerClassification } from "../../../foundation-design/domain/entities/tower.entity";
+import { LegId } from "../../../foundation-design/domain/entities/leg.entity";
+import { ElementId } from "../../../foundation-design/domain/entities/tower-element.entity";
 
 export interface ExtractedAngle {
   deg: number;
   min: number;
   sec: number;
-  dir?: 'D' | 'E';
+  dir?: "D" | "E";
 }
 
 export interface ExtractedTowerParams {
@@ -69,6 +69,9 @@ export class ExtractedData {
   }
 
   mergedTowerParams(): ExtractedTowerParams {
-    return { ...this.towerParams, ...(this.userEdits['towerParams'] as object ?? {}) };
+    return {
+      ...this.towerParams,
+      ...((this.userEdits["towerParams"] as object) ?? {}),
+    };
   }
 }

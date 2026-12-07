@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../shared/prisma.service';
-import { UserRepositoryPort } from '../application/ports/user.repository.port';
-import { UserEntity, UserRole } from '../domain/entities/user.entity';
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../../../shared/prisma.service";
+import { UserRepositoryPort } from "../application/ports/user.repository.port";
+import { UserEntity, UserRole } from "../domain/entities/user.entity";
 
 @Injectable()
 export class PrismaUserRepository implements UserRepositoryPort {

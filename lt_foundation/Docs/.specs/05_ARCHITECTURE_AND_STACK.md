@@ -1,37 +1,40 @@
 # 05 — Arquitetura e Stack Tecnológico
 
 ## 1. Objetivo
+
 Estabelecer o **stack tecnológico**, a **arquitetura de referência** (Clean Architecture + DDD + Hexagonal), a **arquitetura híbrida de IA** (Roboflow + OCR/Document AI), a estratégia de **TDD** e as **convenções de codificação** a serem aplicadas em todo o projeto.
 
 ## 2. Escopo
+
 **In scope**: stack, camadas, fronteiras, pipeline de IA, integrações externas, convenções de código, estratégia de testes, organização de monorepo, Docker.
 
 **Out of scope**: regras de domínio de fundações (cobertas nas demais specs).
 
 ## 3. Stack Tecnológico
 
-| Camada | Tecnologia | Versão | Observação |
-|--------|------------|--------|-----------|
-| Frontend | Angular | v20+ | Standalone components, Signals, Control Flow `@if/@for`. |
-| Estilização | Tailwind CSS | v3+ | Utility-first; design tokens centralizados. |
-| Backend | NestJS | última estável | Modular, decorators, DI nativo. |
-| Linguagem | TypeScript | última estável | `strict: true` em todos os tsconfig. |
-| Banco | PostgreSQL | v16+ | Migrations versionadas. |
-| ORM | Prisma | última | Type-safety nativo; Prisma Migrate para migrations. |
-| Containerização | Docker + Docker Compose | última | Serviços: `api`, `web`, `postgres`. |
-| Testes BE | Jest + Testcontainers | última | Unit + integration com Postgres real. |
-| Testes E2E | Playwright | última | Fluxos frontend ↔ backend. |
-| Lint/Format | ESLint + Prettier | última | Pre-commit via Husky. |
-| CI | GitHub Actions | — | Build, lint, test, coverage. |
-| Armazenamento de arquivos | S3-compatible (local: MinIO) | — | Upload de documentos PDF/Excel. |
-| IA — Detecção de layout | Roboflow | API v1 | Configurado por `documentType` via ENV. |
-| IA — Extração de texto | Google Document AI | v1 | Processamento de regiões detectadas. |
-| Logging | Pino | última | Logging estruturado JSON. |
-| API Docs | Swagger / OpenAPI | — | Gerado a partir de DTOs decorados. |
+| Camada                    | Tecnologia                   | Versão         | Observação                                               |
+| ------------------------- | ---------------------------- | -------------- | -------------------------------------------------------- |
+| Frontend                  | Angular                      | v20+           | Standalone components, Signals, Control Flow `@if/@for`. |
+| Estilização               | Tailwind CSS                 | v3+            | Utility-first; design tokens centralizados.              |
+| Backend                   | NestJS                       | última estável | Modular, decorators, DI nativo.                          |
+| Linguagem                 | TypeScript                   | última estável | `strict: true` em todos os tsconfig.                     |
+| Banco                     | PostgreSQL                   | v16+           | Migrations versionadas.                                  |
+| ORM                       | Prisma                       | última         | Type-safety nativo; Prisma Migrate para migrations.      |
+| Containerização           | Docker + Docker Compose      | última         | Serviços: `api`, `web`, `postgres`.                      |
+| Testes BE                 | Jest + Testcontainers        | última         | Unit + integration com Postgres real.                    |
+| Testes E2E                | Playwright                   | última         | Fluxos frontend ↔ backend.                               |
+| Lint/Format               | ESLint + Prettier            | última         | Pre-commit via Husky.                                    |
+| CI                        | GitHub Actions               | —              | Build, lint, test, coverage.                             |
+| Armazenamento de arquivos | S3-compatible (local: MinIO) | —              | Upload de documentos PDF/Excel.                          |
+| IA — Detecção de layout   | Roboflow                     | API v1         | Configurado por `documentType` via ENV.                  |
+| IA — Extração de texto    | Google Document AI           | v1             | Processamento de regiões detectadas.                     |
+| Logging                   | Pino                         | última         | Logging estruturado JSON.                                |
+| API Docs                  | Swagger / OpenAPI            | —              | Gerado a partir de DTOs decorados.                       |
 
 ## 4. Princípios Arquiteturais
 
 ### 4.1 Clean Architecture (Camadas Concêntricas)
+
 1. **Domain** (núcleo): entidades, agregados, value objects, domain services, eventos, regras de negócio. Zero dependências externas.
 2. **Application**: use cases (interactors), orquestração, ports (interfaces) que o Domain e a Application precisam.
 3. **Infrastructure**: adapters (DB, HTTP clients, filesystem, libraries). Implementa ports declarados nas camadas internas.
@@ -40,6 +43,7 @@ Estabelecer o **stack tecnológico**, a **arquitetura de referência** (Clean Ar
    - Frontend: componentes Angular, serviços de UI, stores.
 
 ### 4.2 Hexagonal (Ports & Adapters)
+
 - **Inbound Ports**: interfaces dos use cases consumidas pelo Presentation (ex.: `RunFoundationCalculationUseCase`).
 - **Outbound Ports**: interfaces que a Application/Domain exigem da Infrastructure (ex.: `TowerRepository`, `RoboflowPort`, `DocumentAiPort`).
 - **Adapters**:
@@ -47,20 +51,21 @@ Estabelecer o **stack tecnológico**, a **arquitetura de referência** (Clean Ar
   - Outbound: `PostgresTowerRepositoryAdapter`, `RoboflowHttpAdapter`, `GoogleDocumentAiAdapter`, `S3FileStorageAdapter`, `ExcelSpreadsheetExporterAdapter`.
 
 ### 4.3 DDD
+
 - Linguagem ubíqua em **inglês no código** (ver §6) e PT-BR nas specs.
 - Bounded contexts (cada um vira um módulo NestJS):
 
-| Context | Módulo | Agregado raiz |
-|---------|--------|--------------|
-| `auth` | `AuthModule` | `User` |
-| `obra` | `ObraModule` | `Work` |
-| `tower-catalog` | `TowerModule` | `Tower` |
-| `document-ingestion` | `IngestionModule` | `IngestionJob` |
-| `human-validation` | `ValidationModule` | `ReviewItem` |
-| `foundation-catalog` | `CatalogModule` | `FoundationCatalogItem` |
-| `foundation-design` | `FoundationModule` | `FoundationDesign` |
-| `survey` | `SurveyModule` | `LocationSurvey` |
-| `spreadsheet-emission` | `EmissionModule` | `Spreadsheet` |
+| Context                | Módulo             | Agregado raiz           |
+| ---------------------- | ------------------ | ----------------------- |
+| `auth`                 | `AuthModule`       | `User`                  |
+| `obra`                 | `ObraModule`       | `Work`                  |
+| `tower-catalog`        | `TowerModule`      | `Tower`                 |
+| `document-ingestion`   | `IngestionModule`  | `IngestionJob`          |
+| `human-validation`     | `ValidationModule` | `ReviewItem`            |
+| `foundation-catalog`   | `CatalogModule`    | `FoundationCatalogItem` |
+| `foundation-design`    | `FoundationModule` | `FoundationDesign`      |
+| `survey`               | `SurveyModule`     | `LocationSurvey`        |
+| `spreadsheet-emission` | `EmissionModule`   | `Spreadsheet`           |
 
 ### 4.4 Pipeline Híbrido de IA (Arquitetura)
 
@@ -89,6 +94,7 @@ O pipeline de ingestão de documentos é **assíncrono** e orquestrado por jobs:
 ```
 
 **Separação de responsabilidades obrigatória**:
+
 - **Roboflow**: detecta regiões e layout — retorna bounding boxes + labels. Não interpreta conteúdo.
 - **OCR / Document AI**: extrai texto de cada região detectada. Não sabe nada sobre domínio de fundações.
 - **Parser interno**: transforma campos brutos do OCR em JSON estruturado conforme entidades do domínio. Não chama APIs externas.
@@ -97,6 +103,7 @@ O pipeline de ingestão de documentos é **assíncrono** e orquestrado por jobs:
 **Regra de desacoplamento**: o domínio (`domain/`) nunca conhece Roboflow, OCR, Document AI ou qualquer serviço externo. Todas as integrações ficam em `infrastructure/adapters/`.
 
 ### 4.5 TDD
+
 - Ciclo Red → Green → Refactor.
 - Cobertura mínima alvo: 80% no Domain e Application; 70% no total.
 - Pirâmide:
@@ -155,6 +162,7 @@ lt_foundation/
 ```
 
 ### Estrutura interna de cada módulo (Clean Architecture)
+
 ```
 modules/<context>/
 ├── domain/
@@ -177,48 +185,49 @@ modules/<context>/
 
 ### 6.1 Mapeamento PT-BR → Inglês (Linguagem Ubíqua no Código)
 
-| PT-BR (specs/UI) | EN (código) |
-|------------------|-------------|
-| Torre | `Tower` |
-| Torre Autoportante | `SelfSupportingTower` |
-| Torre Estaiada | `GuyedTower` |
-| Perna (A/B/C/D) | `Leg` |
-| Mastro Central | `CentralMast` |
-| Estai | `Stay` |
-| Elemento (estaiada) | `TowerElement` |
-| Fundação | `Foundation` |
-| Tubulão Mercado | `CaissonFoundation` (type: `TM`) |
-| Tubulão Estacado | `CaissonFoundation` (type: `TE`) |
-| Tubulão Reta | `CaissonFoundation` (type: `TR`) |
-| Sapata | `FootingFoundation` (type: `S`) |
-| Sapata com Monólito | `FootingFoundation` (type: `SM`) |
-| Viga Engastada | `EmbeddedBeamFoundation` (type: `VE`) |
-| Afloramento | `protrusion` |
-| Ângulo de deflexão | `deflectionAngle` |
-| Bissetriz | `bisector` |
-| Cota natural (Nc) | `naturalElevation` |
-| Cota de concretagem (Ncc) | `concreteCastingElevation` |
-| Profundidade | `depth` |
-| NFC | `concreteBottomLevel` |
-| Volume total | `totalVolume` |
-| Volume de escavação | `excavationVolume` |
-| Stub | `stub` |
-| Catálogo de fundações | `foundationCatalog` |
-| Locação | `location` / `layout` |
-| Cantos S1..S4 | `corners.s1..s4` |
-| Obra | `Work` |
-| Torre da Obra | `WorkTower` |
-| Job de ingestão | `IngestionJob` |
-| Item de revisão | `ReviewItem` |
-| Campo extraído | `ExtractedField` |
-| Dado teórico | `theoreticalData` |
-| Dado de campo | `fieldData` |
-| Usuário | `User` |
-| Perfil | `UserRole` |
+| PT-BR (specs/UI)          | EN (código)                           |
+| ------------------------- | ------------------------------------- |
+| Torre                     | `Tower`                               |
+| Torre Autoportante        | `SelfSupportingTower`                 |
+| Torre Estaiada            | `GuyedTower`                          |
+| Perna (A/B/C/D)           | `Leg`                                 |
+| Mastro Central            | `CentralMast`                         |
+| Estai                     | `Stay`                                |
+| Elemento (estaiada)       | `TowerElement`                        |
+| Fundação                  | `Foundation`                          |
+| Tubulão Mercado           | `CaissonFoundation` (type: `TM`)      |
+| Tubulão Estacado          | `CaissonFoundation` (type: `TE`)      |
+| Tubulão Reta              | `CaissonFoundation` (type: `TR`)      |
+| Sapata                    | `FootingFoundation` (type: `S`)       |
+| Sapata com Monólito       | `FootingFoundation` (type: `SM`)      |
+| Viga Engastada            | `EmbeddedBeamFoundation` (type: `VE`) |
+| Afloramento               | `protrusion`                          |
+| Ângulo de deflexão        | `deflectionAngle`                     |
+| Bissetriz                 | `bisector`                            |
+| Cota natural (Nc)         | `naturalElevation`                    |
+| Cota de concretagem (Ncc) | `concreteCastingElevation`            |
+| Profundidade              | `depth`                               |
+| NFC                       | `concreteBottomLevel`                 |
+| Volume total              | `totalVolume`                         |
+| Volume de escavação       | `excavationVolume`                    |
+| Stub                      | `stub`                                |
+| Catálogo de fundações     | `foundationCatalog`                   |
+| Locação                   | `location` / `layout`                 |
+| Cantos S1..S4             | `corners.s1..s4`                      |
+| Obra                      | `Work`                                |
+| Torre da Obra             | `WorkTower`                           |
+| Job de ingestão           | `IngestionJob`                        |
+| Item de revisão           | `ReviewItem`                          |
+| Campo extraído            | `ExtractedField`                      |
+| Dado teórico              | `theoreticalData`                     |
+| Dado de campo             | `fieldData`                           |
+| Usuário                   | `User`                                |
+| Perfil                    | `UserRole`                            |
 
 > Aplicar `camelCase` para variáveis/funções, `PascalCase` para classes/tipos, `UPPER_SNAKE` para enums/constantes.
 
 ### 6.2 Estilo
+
 - ESLint + Prettier.
 - Nomes verbais para use cases: `RunFoundationCalculationUseCase`, `UploadDocumentUseCase`, `ApproveReviewItemUseCase`.
 - Ports terminam com sufixo `Port` ou `Repository`.
@@ -229,6 +238,7 @@ modules/<context>/
 ## 7. Estratégia TDD
 
 ### 7.1 Ordem de Implementação por Feature
+
 1. Escrever **teste de domínio** (ex.: `CaissonVolumeCalculator.spec.ts` — falha).
 2. Implementar a regra mínima para passar.
 3. Refactor.
@@ -238,12 +248,14 @@ modules/<context>/
 7. Escrever **E2E** do fluxo HTTP no frontend (Playwright).
 
 ### 7.2 Test Doubles
+
 - Mocks/stubs via `jest.mock` ou `@golevelup/ts-jest`.
 - **Não** mockar entidades de domínio; testar diretamente.
 - Mockar **ports**, não classes concretas.
 - Adapters externos (Roboflow, Document AI) sempre mockados em testes unit/integration — usar Testcontainers apenas para Postgres.
 
 ### 7.3 Critérios de Aceitação Globais (TDD)
+
 - **CA-051**: Cada use case tem suíte de unit tests cobrindo caminhos felizes e de exceção.
 - **CA-052**: Cada Domain Service tem unit tests com casos de borda (zero, negativo, máximo).
 - **CA-053**: Repositórios têm integration tests com Postgres real (Testcontainers).
@@ -297,6 +309,7 @@ volumes:
 ```
 
 ### Ambientes
+
 - `dev`: hot reload (Nest watch), Postgres + MinIO expostos.
 - `test`: banco efêmero via Testcontainers; adapters externos mockados.
 - `prod`: imagens multi-stage minificadas; HTTPS por reverse proxy externo; storage S3 real.
@@ -313,13 +326,14 @@ volumes:
 ## 10. Integrações Externas
 
 ### Roboflow
+
 - **Responsabilidade**: detecção de regiões e layout em documentos PDF.
 - **API**: POST para endpoint de inferência do workspace/model configurado.
 - **Configuração por `documentType`** (via ENV):
 
-| documentType | ENV var de model |
-|---|---|
-| `CALC_MEMORY` | `ROBOFLOW_MODEL_CALC_MEMORY` |
+| documentType      | ENV var de model                 |
+| ----------------- | -------------------------------- |
+| `CALC_MEMORY`     | `ROBOFLOW_MODEL_CALC_MEMORY`     |
 | `LOCATION_SURVEY` | `ROBOFLOW_MODEL_LOCATION_SURVEY` |
 | `FOUNDATION_PLAN` | `ROBOFLOW_MODEL_FOUNDATION_PLAN` |
 
@@ -328,12 +342,14 @@ volumes:
 - Adapter: `RoboflowHttpAdapter` implements `RoboflowPort`.
 
 ### Google Document AI (OCR)
+
 - **Responsabilidade**: extração de texto de regiões bounding-box identificadas pelo Roboflow.
 - **API**: Document AI `batchProcessDocuments` ou `processDocument`.
 - **Configuração**: `DOCUMENT_AI_PROJECT`, `DOCUMENT_AI_LOCATION`, `DOCUMENT_AI_PROCESSOR_ID`.
 - Adapter: `GoogleDocumentAiAdapter` implements `DocumentAiPort`.
 
 ### Storage de Arquivos
+
 - **Dev/test**: MinIO (S3-compatible local).
 - **Prod**: AWS S3 ou equivalente.
 - Adapter: `S3FileStorageAdapter` implements `FileStoragePort`.
@@ -375,6 +391,7 @@ volumes:
 - **CA-510**: Tabelas de auditoria são append-only (sem DELETE/UPDATE).
 
 ## 14. TODO / Pendências
+
 - Ferramenta de monorepo: **Nx** — confirmar com equipe.
 - Limites exatos de cobertura de testes: **unknown** — TODO.
 - Reverse proxy / TLS em produção: **unknown** — TODO.

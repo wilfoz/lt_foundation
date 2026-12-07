@@ -1,4 +1,4 @@
-import { Angle } from '../value-objects/angle.vo';
+import { Angle } from "../value-objects/angle.vo";
 
 export class AngleService {
   toDecimalDegrees(angle: Angle): number {
@@ -9,7 +9,7 @@ export class AngleService {
     return (this.toDecimalDegrees(angle) * Math.PI) / 180;
   }
 
-  fromDecimalDegrees(decimal: number, dir?: 'D' | 'E'): Angle {
+  fromDecimalDegrees(decimal: number, dir?: "D" | "E"): Angle {
     const deg = Math.floor(Math.abs(decimal));
     const minDecimal = (Math.abs(decimal) - deg) * 60;
     const min = Math.floor(minDecimal);

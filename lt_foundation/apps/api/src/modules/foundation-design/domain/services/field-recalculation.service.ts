@@ -31,11 +31,14 @@ export class FieldRecalculationService {
     foundationHeight: number,
   ): RecalculatedGeometry {
     const Nc = field.naturalElevation ?? theoretical.naturalElevation;
-    const Ncc = field.concreteCastingElevation ?? theoretical.concreteCastingElevation;
+    const Ncc =
+      field.concreteCastingElevation ?? theoretical.concreteCastingElevation;
     const dist = field.distance ?? theoretical.distance ?? 0;
 
     if (Nc == null || Ncc == null) {
-      throw new Error('V-008: naturalElevation and concreteCastingElevation are required for recalculation');
+      throw new Error(
+        "V-008: naturalElevation and concreteCastingElevation are required for recalculation",
+      );
     }
 
     const protrusion = Nc - Ncc;
@@ -54,20 +57,30 @@ export class FieldRecalculationService {
       field.stayInclinationAngleDeg ?? theoretical.stayInclinationAngleDeg;
 
     if (!inclinationDeg || inclinationDeg <= 0 || inclinationDeg >= 90) {
-      throw new Error('V-205: inclination angle must be in (0°, 90°) for stay recalculation');
+      throw new Error(
+        "V-205: inclination angle must be in (0°, 90°) for stay recalculation",
+      );
     }
 
     const Nc = field.naturalElevation ?? theoretical.naturalElevation;
-    const Ncc = field.concreteCastingElevation ?? theoretical.concreteCastingElevation;
+    const Ncc =
+      field.concreteCastingElevation ?? theoretical.concreteCastingElevation;
 
     if (Nc == null || Ncc == null) {
-      throw new Error('V-008: naturalElevation and concreteCastingElevation are required for recalculation');
+      throw new Error(
+        "V-008: naturalElevation and concreteCastingElevation are required for recalculation",
+      );
     }
 
     const incRad = (inclinationDeg * Math.PI) / 180;
     const stayRadialDistance = Hu / Math.tan(incRad);
     const protrusion = Nc - Ncc;
 
-    return { protrusion, depth: 0, concreteBottomLevel: Ncc, stayRadialDistance };
+    return {
+      protrusion,
+      depth: 0,
+      concreteBottomLevel: Ncc,
+      stayRadialDistance,
+    };
   }
 }

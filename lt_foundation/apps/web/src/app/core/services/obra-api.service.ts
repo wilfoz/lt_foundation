@@ -1,8 +1,8 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { Injectable, inject, signal } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { firstValueFrom } from "rxjs";
 
-export type WorkStatus = 'DRAFT' | 'IN_PROGRESS' | 'COMPLETED' | 'ARCHIVED';
+export type WorkStatus = "DRAFT" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
 
 export interface Obra {
   id: string;
@@ -21,10 +21,10 @@ export interface CreateObraInput {
   description?: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: "root" })
 export class ObraApiService {
   private readonly http = inject(HttpClient);
-  private readonly BASE = '/api/v1/obras';
+  private readonly BASE = "/api/v1/obras";
 
   private readonly _obras = signal<Obra[]>([]);
   readonly all = this._obras.asReadonly();
@@ -45,7 +45,7 @@ export class ObraApiService {
   async archive(id: string): Promise<void> {
     await firstValueFrom(this.http.patch(`${this.BASE}/${id}/archive`, {}));
     this._obras.update((list) =>
-      list.map((o): Obra => (o.id === id ? { ...o, status: 'ARCHIVED' } : o)),
+      list.map((o): Obra => (o.id === id ? { ...o, status: "ARCHIVED" } : o)),
     );
   }
 

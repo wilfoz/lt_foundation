@@ -1,5 +1,5 @@
-import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { JwtPayload } from '../../application/ports/token-service.port';
+import { createParamDecorator, ExecutionContext } from "@nestjs/common";
+import { JwtPayload } from "../../application/ports/token-service.port";
 
 export const CurrentUser = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): JwtPayload => {

@@ -1,4 +1,7 @@
-import { AddTowerToWorkInput, AddTowerToWorkOutput } from '../use-cases/add-tower-to-work.use-case';
+import {
+  AddTowerToWorkInput,
+  AddTowerToWorkOutput,
+} from "../use-cases/add-tower-to-work.use-case";
 
 export interface WorkTowerWithTower {
   workTowerId: string;
@@ -18,7 +21,10 @@ export interface WorkTowerWithTower {
 export interface WorkTowerRepositoryPort {
   createWithTower(input: AddTowerToWorkInput): Promise<AddTowerToWorkOutput>;
   findByWork(workId: string): Promise<WorkTowerWithTower[]>;
-  findByWorkAndSequence(workId: string, sequence: number): Promise<{ id: string } | null>;
+  findByWorkAndSequence(
+    workId: string,
+    sequence: number,
+  ): Promise<{ id: string } | null>;
 }
 
-export const WORK_TOWER_REPOSITORY = Symbol('WORK_TOWER_REPOSITORY');
+export const WORK_TOWER_REPOSITORY = Symbol("WORK_TOWER_REPOSITORY");

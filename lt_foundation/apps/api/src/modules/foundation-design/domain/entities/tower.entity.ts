@@ -1,9 +1,9 @@
-import { Angle } from '../value-objects/angle.vo';
-import { Leg, LegId } from './leg.entity';
-import { TowerElement, ElementId } from './tower-element.entity';
+import { Angle } from "../value-objects/angle.vo";
+import { Leg, LegId } from "./leg.entity";
+import { TowerElement, ElementId } from "./tower-element.entity";
 
-export type TowerClassification = 'SELF_SUPPORTING' | 'GUYED';
-export type DataSource = 'THEORETICAL' | 'FIELD' | 'RECALCULATED';
+export type TowerClassification = "SELF_SUPPORTING" | "GUYED";
+export type DataSource = "THEORETICAL" | "FIELD" | "RECALCULATED";
 
 export class Tower {
   readonly id: string;
@@ -16,7 +16,7 @@ export class Tower {
   guyedElements: TowerElement[] = [];
 
   projectDocumentId?: string;
-  dataSource: DataSource = 'THEORETICAL';
+  dataSource: DataSource = "THEORETICAL";
   version: number = 1;
 
   constructor(params: {
@@ -37,15 +37,17 @@ export class Tower {
     this.classification = params.classification;
     this.deflectionAngle = params.deflectionAngle;
     this.projectDocumentId = params.projectDocumentId;
-    this.dataSource = params.dataSource ?? 'THEORETICAL';
+    this.dataSource = params.dataSource ?? "THEORETICAL";
     this.version = params.version ?? 1;
 
-    if (params.classification === 'SELF_SUPPORTING') {
-      this.legs = (['A', 'B', 'C', 'D'] as LegId[]).map((id) => new Leg(id));
+    if (params.classification === "SELF_SUPPORTING") {
+      this.legs = (["A", "B", "C", "D"] as LegId[]).map((id) => new Leg(id));
     } else {
       this.guyedElements = [
-        new TowerElement('MC'),
-        ...(['A', 'B', 'C', 'D'] as ElementId[]).map((id) => new TowerElement(id)),
+        new TowerElement("MC"),
+        ...(["A", "B", "C", "D"] as ElementId[]).map(
+          (id) => new TowerElement(id),
+        ),
       ];
     }
   }
@@ -59,22 +61,32 @@ export class Tower {
   }
 
   isSelfSupporting(): boolean {
-    return this.classification === 'SELF_SUPPORTING';
+    return this.classification === "SELF_SUPPORTING";
   }
 
   isGuyed(): boolean {
-    return this.classification === 'GUYED';
+    return this.classification === "GUYED";
   }
 
   allLegsReady(): boolean {
-    return this.isSelfSupporting() && this.legs.length === 4 && this.legs.every((l) => l.isReady());
+    return (
+      this.isSelfSupporting() &&
+      this.legs.length === 4 &&
+      this.legs.every((l) => l.isReady())
+    );
   }
 
   allElementsReady(): boolean {
-    return this.isGuyed() && this.guyedElements.length === 5 && this.guyedElements.every((e) => e.isReady());
+    return (
+      this.isGuyed() &&
+      this.guyedElements.length === 5 &&
+      this.guyedElements.every((e) => e.isReady())
+    );
   }
 
   canCalculate(): boolean {
-    return !!this.deflectionAngle && (this.allLegsReady() || this.allElementsReady());
+    return (
+      !!this.deflectionAngle && (this.allLegsReady() || this.allElementsReady())
+    );
   }
 }

@@ -10,7 +10,12 @@ export class DepthVO {
     foundationHeight: number;
     distance: number;
   }) {
-    const { naturalElevation, concreteCastingElevation, foundationHeight, distance } = params;
+    const {
+      naturalElevation,
+      concreteCastingElevation,
+      foundationHeight,
+      distance,
+    } = params;
     this.protrusion = naturalElevation - concreteCastingElevation;
     this.totalDepth = foundationHeight;
     this.concreteBottomLevel = concreteCastingElevation - foundationHeight;

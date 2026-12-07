@@ -1,7 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import * as ExcelJS from 'exceljs';
-import { DocumentType, ProjectType } from '../../domain/entities/project-document.entity';
-import { DocumentParserPort, ParsedProjectData } from '../../application/ports/document-parser.port';
+import { Injectable } from "@nestjs/common";
+import * as ExcelJS from "exceljs";
+import {
+  DocumentType,
+  ProjectType,
+} from "../../domain/entities/project-document.entity";
+import {
+  DocumentParserPort,
+  ParsedProjectData,
+} from "../../application/ports/document-parser.port";
 
 @Injectable()
 export class XlsParserAdapter implements DocumentParserPort {
@@ -10,7 +16,7 @@ export class XlsParserAdapter implements DocumentParserPort {
     documentType: DocumentType,
     projectType: ProjectType,
   ): Promise<ParsedProjectData> {
-    if (documentType !== 'XLS') {
+    if (documentType !== "XLS") {
       throw new Error(`XlsParserAdapter does not handle ${documentType}`);
     }
 
@@ -30,15 +36,18 @@ export class XlsParserAdapter implements DocumentParserPort {
     workbook: ExcelJS.Workbook,
     warnings: string[],
   ): Record<string, unknown> {
-    const sheet = workbook.getWorksheet('Torre') ?? workbook.getWorksheet('Tower') ?? workbook.worksheets[0];
+    const sheet =
+      workbook.getWorksheet("Torre") ??
+      workbook.getWorksheet("Tower") ??
+      workbook.worksheets[0];
     if (!sheet) {
-      warnings.push('No tower sheet found');
+      warnings.push("No tower sheet found");
       return {};
     }
 
     const params: Record<string, unknown> = {};
     sheet.eachRow((row) => {
-      const key = String(row.getCell(1).value ?? '').trim();
+      const key = String(row.getCell(1).value ?? "").trim();
       const val = row.getCell(2).value;
       if (key) params[key] = val;
     });
@@ -50,11 +59,16 @@ export class XlsParserAdapter implements DocumentParserPort {
     warnings: string[],
     projectType: ProjectType,
   ): Record<string, unknown>[] {
-    if (projectType === 'GUYED_HEIGHT_LOCATION' || projectType === 'GUYED_FOUNDATION') return [];
+    if (
+      projectType === "GUYED_HEIGHT_LOCATION" ||
+      projectType === "GUYED_FOUNDATION"
+    )
+      return [];
 
-    const sheet = workbook.getWorksheet('Pernas') ?? workbook.getWorksheet('Legs');
+    const sheet =
+      workbook.getWorksheet("Pernas") ?? workbook.getWorksheet("Legs");
     if (!sheet) {
-      warnings.push('No legs sheet found');
+      warnings.push("No legs sheet found");
       return [];
     }
 
@@ -63,7 +77,7 @@ export class XlsParserAdapter implements DocumentParserPort {
 
     sheet.eachRow((row, rowNumber) => {
       if (rowNumber === 1) {
-        row.eachCell((cell) => headers.push(String(cell.value ?? '').trim()));
+        row.eachCell((cell) => headers.push(String(cell.value ?? "").trim()));
         return;
       }
       const obj: Record<string, unknown> = {};
@@ -82,11 +96,16 @@ export class XlsParserAdapter implements DocumentParserPort {
     warnings: string[],
     projectType: ProjectType,
   ): Record<string, unknown>[] {
-    if (projectType === 'SELF_SUPPORTING_STUBS' || projectType === 'SELF_SUPPORTING_FOUNDATION') return [];
+    if (
+      projectType === "SELF_SUPPORTING_STUBS" ||
+      projectType === "SELF_SUPPORTING_FOUNDATION"
+    )
+      return [];
 
-    const sheet = workbook.getWorksheet('Estais') ?? workbook.getWorksheet('Elements');
+    const sheet =
+      workbook.getWorksheet("Estais") ?? workbook.getWorksheet("Elements");
     if (!sheet) {
-      warnings.push('No elements sheet found');
+      warnings.push("No elements sheet found");
       return [];
     }
 
@@ -95,7 +114,7 @@ export class XlsParserAdapter implements DocumentParserPort {
 
     sheet.eachRow((row, rowNumber) => {
       if (rowNumber === 1) {
-        row.eachCell((cell) => headers.push(String(cell.value ?? '').trim()));
+        row.eachCell((cell) => headers.push(String(cell.value ?? "").trim()));
         return;
       }
       const obj: Record<string, unknown> = {};

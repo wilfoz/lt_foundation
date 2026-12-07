@@ -1,5 +1,5 @@
-import { Tower } from '../../domain/entities/tower.entity';
-import { CalculationResultDto } from '@lt/shared-dtos';
+import { Tower } from "../../domain/entities/tower.entity";
+import { CalculationResultDto } from "@lt/shared-dtos";
 
 export interface SpreadsheetExportResult {
   emissionId: string;
@@ -8,5 +8,9 @@ export interface SpreadsheetExportResult {
 }
 
 export abstract class SpreadsheetExporterPort {
-  abstract export(tower: Tower, calculation: CalculationResultDto, draft: boolean): Promise<SpreadsheetExportResult>;
+  abstract export(
+    tower: Tower,
+    calculation: CalculationResultDto,
+    draft: boolean,
+  ): Promise<SpreadsheetExportResult>;
 }

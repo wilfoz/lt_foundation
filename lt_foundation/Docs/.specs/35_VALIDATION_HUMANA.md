@@ -1,33 +1,36 @@
 # 35 — Validação Humana de Dados Extraídos
 
 ## 1. Objetivo
+
 Garantir que **nenhum dado extraído automaticamente** (pelo pipeline de ingestão, spec 25) persista no domínio sem revisão e aprovação humana explícita. Definir a fila de revisão, o fluxo de edição de campos, aprovação/rejeição e a trilha de auditoria completa.
 
 ## 2. Escopo
+
 **In scope**: fila de itens pendentes de revisão, interface de revisão por campo, edição e justificativa, aprovação/rejeição de registros, auditoria de toda alteração.
 
 **Out of scope**: extração automática de dados (spec 25), cálculo de fundações (spec 60), autenticação (spec 45).
 
 ## 3. Glossário
 
-| Termo | Definição |
-|-------|-----------|
-| ReviewItem | Unidade de revisão humana: um `ParsedRecord` aguardando aprovação. |
-| ReviewField | Campo individual dentro de um `ReviewItem`, editável pelo revisor. |
-| AuditEntry | Registro imutável de cada alteração feita por um usuário. |
-| ReviewDecision | `APPROVED` ou `REJECTED` — decisão final sobre um `ReviewItem`. |
-| Override | Substituição manual do valor extraído pela IA por um valor humano. |
+| Termo           | Definição                                                                         |
+| --------------- | --------------------------------------------------------------------------------- |
+| ReviewItem      | Unidade de revisão humana: um `ParsedRecord` aguardando aprovação.                |
+| ReviewField     | Campo individual dentro de um `ReviewItem`, editável pelo revisor.                |
+| AuditEntry      | Registro imutável de cada alteração feita por um usuário.                         |
+| ReviewDecision  | `APPROVED` ou `REJECTED` — decisão final sobre um `ReviewItem`.                   |
+| Override        | Substituição manual do valor extraído pela IA por um valor humano.                |
 | ConfidenceBadge | Indicação visual de confiança: Verde (≥0.9), Amarelo (0.6–0.89), Vermelho (<0.6). |
 
 ## 4. Entidades do Domínio
 
 ```ts
-class ReviewItem {                     // Raiz de agregado da validação
+class ReviewItem {
+  // Raiz de agregado da validação
   id: ReviewItemId;
   workId: WorkId;
   jobId: IngestionJobId;
   parsedRecordId: string;
-  entityType: 'TOWER' | 'LEG' | 'STAY' | 'FOUNDATION' | 'LOCATION';
+  entityType: "TOWER" | "LEG" | "STAY" | "FOUNDATION" | "LOCATION";
   status: ReviewStatus;
   fields: ReviewField[];
   decision?: ReviewDecision;
@@ -37,19 +40,24 @@ class ReviewItem {                     // Raiz de agregado da validação
   createdAt: Date;
 }
 
-enum ReviewStatus { PENDING, IN_REVIEW, APPROVED, REJECTED }
+enum ReviewStatus {
+  PENDING,
+  IN_REVIEW,
+  APPROVED,
+  REJECTED,
+}
 
 class ReviewField {
   id: ReviewFieldId;
   reviewItemId: ReviewItemId;
-  key: string;                          // ex.: "deflectionAngle", "ncLegA"
-  extractedValue: string;               // valor bruto da IA
-  parsedValue?: unknown;                // valor após parser automático
-  humanValue?: unknown;                 // valor corrigido pelo revisor (se editado)
-  finalValue: unknown;                  // humanValue ?? parsedValue
-  confidence: number;                   // [0,1] da IA
-  needsReview: boolean;                 // confidence < THRESHOLD_LOW
-  overridden: boolean;                  // true se humanValue != null
+  key: string; // ex.: "deflectionAngle", "ncLegA"
+  extractedValue: string; // valor bruto da IA
+  parsedValue?: unknown; // valor após parser automático
+  humanValue?: unknown; // valor corrigido pelo revisor (se editado)
+  finalValue: unknown; // humanValue ?? parsedValue
+  confidence: number; // [0,1] da IA
+  needsReview: boolean; // confidence < THRESHOLD_LOW
+  overridden: boolean; // true se humanValue != null
   auditEntries: AuditEntry[];
 }
 
@@ -57,7 +65,7 @@ class AuditEntry {
   id: AuditEntryId;
   reviewFieldId: ReviewFieldId;
   userId: UserId;
-  action: 'OVERRIDE' | 'REVERT' | 'APPROVE' | 'REJECT';
+  action: "OVERRIDE" | "REVERT" | "APPROVE" | "REJECT";
   previousValue?: unknown;
   newValue?: unknown;
   justification?: string;
@@ -67,21 +75,21 @@ class AuditEntry {
 
 ## 5. Entradas / Saídas
 
-| Input | Obrigatório | Descrição |
-|-------|-------------|-----------|
-| `reviewItemId` | Sim | Item sendo revisado |
-| `fieldKey` | Sim | Campo sendo editado |
-| `humanValue` | Sim (override) | Valor corrigido pelo revisor |
-| `justification` | Não (recomendado) | Razão da correção |
-| `decision` | Sim (finalizar) | `APPROVED` ou `REJECTED` |
-| `rejectionReason` | Sim se REJECTED | Motivo da rejeição |
+| Input             | Obrigatório       | Descrição                    |
+| ----------------- | ----------------- | ---------------------------- |
+| `reviewItemId`    | Sim               | Item sendo revisado          |
+| `fieldKey`        | Sim               | Campo sendo editado          |
+| `humanValue`      | Sim (override)    | Valor corrigido pelo revisor |
+| `justification`   | Não (recomendado) | Razão da correção            |
+| `decision`        | Sim (finalizar)   | `APPROVED` ou `REJECTED`     |
+| `rejectionReason` | Sim se REJECTED   | Motivo da rejeição           |
 
-| Output | Descrição |
-|--------|-----------|
-| `reviewItem.status` | Status atualizado |
-| `reviewItem.fields[].finalValue` | Valor final (humano ou IA) |
-| Domínio persistido | Entidade criada/atualizada após APPROVED |
-| `auditEntry` | Registro imutável da ação |
+| Output                           | Descrição                                |
+| -------------------------------- | ---------------------------------------- |
+| `reviewItem.status`              | Status atualizado                        |
+| `reviewItem.fields[].finalValue` | Valor final (humano ou IA)               |
+| Domínio persistido               | Entidade criada/atualizada após APPROVED |
+| `auditEntry`                     | Registro imutável da ação                |
 
 ## 6. Regras de Negócio
 
@@ -98,18 +106,19 @@ class AuditEntry {
 
 ## 7. Validações
 
-| ID | Condição | Severidade |
-|----|----------|-----------|
-| V-301 | Tentar aprovar item com campos `needsReview` não inspecionados | Bloqueante |
-| V-302 | Tentar editar item com status `APPROVED` | Bloqueante |
-| V-303 | Rejeição sem `rejectionReason` | Bloqueante |
-| V-304 | `humanValue` de campo numérico fora do range esperado | Alerta |
-| V-305 | Override sem justificativa em campo de alta confiança (≥0.9) | Alerta |
-| V-306 | Item em `PENDING` há mais de 7 dias sem interação | Informativa |
+| ID    | Condição                                                       | Severidade  |
+| ----- | -------------------------------------------------------------- | ----------- |
+| V-301 | Tentar aprovar item com campos `needsReview` não inspecionados | Bloqueante  |
+| V-302 | Tentar editar item com status `APPROVED`                       | Bloqueante  |
+| V-303 | Rejeição sem `rejectionReason`                                 | Bloqueante  |
+| V-304 | `humanValue` de campo numérico fora do range esperado          | Alerta      |
+| V-305 | Override sem justificativa em campo de alta confiança (≥0.9)   | Alerta      |
+| V-306 | Item em `PENDING` há mais de 7 dias sem interação              | Informativa |
 
 ## 8. Fluxos
 
 ### 8.1 Fluxo de Revisão
+
 ```
 1. Revisor acessa /obras/:id/validacao
    - Vê lista de ReviewItems com status PENDING
@@ -131,6 +140,7 @@ class AuditEntry {
 ```
 
 ### 8.2 Fluxo de Auditoria
+
 ```
 Toda ação (override, revert, approve, reject) →
   criar AuditEntry com:
@@ -145,11 +155,13 @@ Toda ação (override, revert, approve, reject) →
 ## 9. Requisitos de UI/UX
 
 ### Página: `/obras/:id/validacao`
+
 - Lista de `ReviewItem` pendentes com: tipo de entidade, job de origem, qtd de campos com `needsReview`, data de entrada na fila.
 - Filtros: por tipo de entidade, por `needsReview > 0`.
 - Contador de itens pendentes no badge da navbar.
 
 ### Componente: ReviewItemDetailPanel
+
 - Layout dividido em dois painéis:
   - **Esquerdo**: formulário de campos com ConfidenceBadge por campo.
   - **Direito**: preview do documento original (PDF viewer) ou preview da linha Excel.
@@ -159,10 +171,12 @@ Toda ação (override, revert, approve, reject) →
 - Botão "Rejeitar" abre modal com campo de motivo obrigatório.
 
 ### Componente: AuditTrailPanel
+
 - Histórico de ações do item atual em ordem cronológica.
 - Exibe: usuário, ação, campo, valor anterior → novo, justificativa.
 
 ### Angular v20+
+
 - `ValidationQueueComponent`, `ReviewItemDetailComponent`, `AuditTrailComponent` — standalone.
 - Signals para estado do formulário de revisão.
 - Computed signal para `canApprove` (todos os needsReview inspecionados).
@@ -171,11 +185,13 @@ Toda ação (override, revert, approve, reject) →
 ## 10. Módulos / Serviços
 
 ### Outbound Ports
+
 - `ReviewItemRepository` — CRUD de itens e campos de revisão.
 - `AuditLogRepository` — inserção append-only de audit entries.
 - `DomainPersistencePort` — persiste entidade aprovada no bounded context correspondente.
 
 ### Inbound / Use Cases
+
 - `GetReviewQueueUseCase` — lista itens pendentes por obra.
 - `InspectReviewFieldUseCase` — marca campo como inspecionado.
 - `OverrideReviewFieldUseCase` — edita valor de um campo + cria AuditEntry.
@@ -183,6 +199,7 @@ Toda ação (override, revert, approve, reject) →
 - `RejectReviewItemUseCase` — rejeita item com motivo, cria AuditEntry.
 
 ### Adapters
+
 - `PostgresReviewItemRepositoryAdapter`.
 - `PostgresAuditLogRepositoryAdapter` — append-only.
 - `ValidationController` — NestJS REST controller.
@@ -201,6 +218,7 @@ Toda ação (override, revert, approve, reject) →
 - **CA-358**: `finalValue` sempre usa `humanValue` quando presente, senão `parsedValue`.
 
 ## 12. TODO / Pendências
+
 - Regra RN-308 (separação de funções upload vs revisão): **unknown** — TODO confirmar requisito.
 - SLA de revisão (notificação após N dias sem revisão): **unknown** — TODO.
 - Exibição de confiança por campo nos dados teórico vs campo: **unknown** — TODO.

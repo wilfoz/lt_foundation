@@ -1,8 +1,8 @@
 export enum UserRole {
-  ADMIN = 'ADMIN',
-  ENGINEER = 'ENGINEER',
-  REVIEWER = 'REVIEWER',
-  VIEWER = 'VIEWER',
+  ADMIN = "ADMIN",
+  ENGINEER = "ENGINEER",
+  REVIEWER = "REVIEWER",
+  VIEWER = "VIEWER",
 }
 
 export class UserEntity {

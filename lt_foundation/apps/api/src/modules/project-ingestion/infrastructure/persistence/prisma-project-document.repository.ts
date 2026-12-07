@@ -1,7 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../shared/prisma.service';
-import { ProjectDocument, DocumentType, ProjectType, ExtractionStatus } from '../../domain/entities/project-document.entity';
-import { ProjectDocumentRepository } from '../../application/ports/project-document.repository';
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../../../../shared/prisma.service";
+import {
+  ProjectDocument,
+  DocumentType,
+  ProjectType,
+  ExtractionStatus,
+} from "../../domain/entities/project-document.entity";
+import { ProjectDocumentRepository } from "../../application/ports/project-document.repository";
 
 @Injectable()
 export class PrismaProjectDocumentRepository implements ProjectDocumentRepository {
@@ -37,7 +42,9 @@ export class PrismaProjectDocumentRepository implements ProjectDocumentRepositor
   }
 
   async findAll(): Promise<ProjectDocument[]> {
-    const rows = await this.prisma.projectDocument.findMany({ orderBy: { uploadedAt: 'desc' } });
+    const rows = await this.prisma.projectDocument.findMany({
+      orderBy: { uploadedAt: "desc" },
+    });
     return rows.map((r) => this.toDomain(r));
   }
 

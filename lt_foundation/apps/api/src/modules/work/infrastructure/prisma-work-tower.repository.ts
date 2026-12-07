@@ -1,22 +1,30 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../shared/prisma.service';
-import { WorkTowerRepositoryPort, WorkTowerWithTower } from '../application/ports/work-tower.repository.port';
-import { AddTowerToWorkInput, AddTowerToWorkOutput } from '../application/use-cases/add-tower-to-work.use-case';
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../../../shared/prisma.service";
+import {
+  WorkTowerRepositoryPort,
+  WorkTowerWithTower,
+} from "../application/ports/work-tower.repository.port";
+import {
+  AddTowerToWorkInput,
+  AddTowerToWorkOutput,
+} from "../application/use-cases/add-tower-to-work.use-case";
 
 @Injectable()
 export class PrismaWorkTowerRepository implements WorkTowerRepositoryPort {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createWithTower(input: AddTowerToWorkInput): Promise<AddTowerToWorkOutput> {
+  async createWithTower(
+    input: AddTowerToWorkInput,
+  ): Promise<AddTowerToWorkOutput> {
     return this.prisma.$transaction(async (tx) => {
       const legsData =
-        input.classification === 'SELF_SUPPORTING'
-          ? ['A', 'B', 'C', 'D'].map((id) => ({ legId: id }))
+        input.classification === "SELF_SUPPORTING"
+          ? ["A", "B", "C", "D"].map((id) => ({ legId: id }))
           : undefined;
 
       const elementsData =
-        input.classification === 'GUYED'
-          ? ['MC', 'A', 'B', 'C', 'D'].map((id) => ({ elementId: id }))
+        input.classification === "GUYED"
+          ? ["MC", "A", "B", "C", "D"].map((id) => ({ elementId: id }))
           : undefined;
 
       const tower = await tx.tower.create({
@@ -43,14 +51,19 @@ export class PrismaWorkTowerRepository implements WorkTowerRepositoryPort {
         },
       });
 
-      return { workTowerId: wt.id, towerId: tower.id, sequence: wt.sequence, alias: wt.alias ?? undefined };
+      return {
+        workTowerId: wt.id,
+        towerId: tower.id,
+        sequence: wt.sequence,
+        alias: wt.alias ?? undefined,
+      };
     });
   }
 
   async findByWork(workId: string): Promise<WorkTowerWithTower[]> {
     const rows = await this.prisma.workTower.findMany({
       where: { workId },
-      orderBy: { sequence: 'asc' },
+      orderBy: { sequence: "asc" },
       include: { tower: true },
     });
 
@@ -70,7 +83,13 @@ export class PrismaWorkTowerRepository implements WorkTowerRepositoryPort {
     }));
   }
 
-  async findByWorkAndSequence(workId: string, sequence: number): Promise<{ id: string } | null> {
-    return this.prisma.workTower.findFirst({ where: { workId, sequence }, select: { id: true } });
+  async findByWorkAndSequence(
+    workId: string,
+    sequence: number,
+  ): Promise<{ id: string } | null> {
+    return this.prisma.workTower.findFirst({
+      where: { workId, sequence },
+      select: { id: true },
+    });
   }
 }

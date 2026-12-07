@@ -1,18 +1,25 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
-import { Tower } from '../../../foundation-design/domain/entities/tower.entity';
-import { Angle } from '../../../foundation-design/domain/value-objects/angle.vo';
-import { SurveyPoint } from '../../../foundation-design/domain/entities/survey-point.entity';
-import { TowerRepository } from '../../../foundation-design/application/ports/tower.repository';
-import { FoundationCatalogRepository } from '../../../foundation-design/application/ports/foundation-catalog.repository';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from "@nestjs/common";
+import { v4 as uuidv4 } from "uuid";
+import { Tower } from "../../../foundation-design/domain/entities/tower.entity";
+import { Angle } from "../../../foundation-design/domain/value-objects/angle.vo";
+import { SurveyPoint } from "../../../foundation-design/domain/entities/survey-point.entity";
+import { TowerRepository } from "../../../foundation-design/application/ports/tower.repository";
+import { FoundationCatalogRepository } from "../../../foundation-design/application/ports/foundation-catalog.repository";
 import {
   CaissonFoundation,
   FootingFoundation,
   FOUNDATION_TYPE_KIND_MAP,
-} from '../../../foundation-design/domain/entities/foundation.entity';
-import { ExtractedLegParams, ExtractedElementParams } from '../../domain/entities/extracted-data.entity';
-import { ExtractedDataRepository } from '../ports/extracted-data.repository';
-import { ProjectDocumentRepository } from '../ports/project-document.repository';
+} from "../../../foundation-design/domain/entities/foundation.entity";
+import {
+  ExtractedLegParams,
+  ExtractedElementParams,
+} from "../../domain/entities/extracted-data.entity";
+import { ExtractedDataRepository } from "../ports/extracted-data.repository";
+import { ProjectDocumentRepository } from "../ports/project-document.repository";
 
 @Injectable()
 export class CommitExtractedDataUseCase {
@@ -25,29 +32,40 @@ export class CommitExtractedDataUseCase {
 
   async execute(documentId: string): Promise<Tower> {
     const data = await this.extractedDataRepo.findByDocumentId(documentId);
-    if (!data) throw new NotFoundException(`ExtractedData for document ${documentId} not found`);
+    if (!data)
+      throw new NotFoundException(
+        `ExtractedData for document ${documentId} not found`,
+      );
     if (!data.isValidated()) {
-      throw new BadRequestException('VALIDATION_REQUIRED: human validation must be completed before commit');
+      throw new BadRequestException(
+        "VALIDATION_REQUIRED: human validation must be completed before commit",
+      );
     }
 
     const doc = await this.docRepository.findById(documentId);
-    if (!doc) throw new NotFoundException(`ProjectDocument ${documentId} not found`);
+    if (!doc)
+      throw new NotFoundException(`ProjectDocument ${documentId} not found`);
 
     const tp = data.mergedTowerParams();
 
     const deflectionAngle = tp.deflectionAngle
-      ? new Angle(tp.deflectionAngle.deg, tp.deflectionAngle.min, tp.deflectionAngle.sec, tp.deflectionAngle.dir)
+      ? new Angle(
+          tp.deflectionAngle.deg,
+          tp.deflectionAngle.min,
+          tp.deflectionAngle.sec,
+          tp.deflectionAngle.dir,
+        )
       : undefined;
 
     const tower = new Tower({
       id: uuidv4(),
-      type: tp.type ?? 'UNKNOWN',
+      type: tp.type ?? "UNKNOWN",
       extension: tp.extension ?? 0,
       Hu: tp.Hu ?? 0,
-      classification: tp.classification ?? 'SELF_SUPPORTING',
+      classification: tp.classification ?? "SELF_SUPPORTING",
       deflectionAngle,
       projectDocumentId: documentId,
-      dataSource: 'THEORETICAL',
+      dataSource: "THEORETICAL",
       version: 1,
     });
 
@@ -63,12 +81,18 @@ export class CommitExtractedDataUseCase {
     return saved;
   }
 
-  private async applyLegsData(tower: Tower, legs: ExtractedLegParams[]): Promise<void> {
+  private async applyLegsData(
+    tower: Tower,
+    legs: ExtractedLegParams[],
+  ): Promise<void> {
     for (const legData of legs) {
       const leg = tower.getLeg(legData.legId);
       if (!leg) continue;
 
-      if (legData.naturalElevation != null && legData.concreteCastingElevation != null) {
+      if (
+        legData.naturalElevation != null &&
+        legData.concreteCastingElevation != null
+      ) {
         leg.surveyPoint = new SurveyPoint(
           legData.naturalElevation,
           legData.concreteCastingElevation,
@@ -86,13 +110,22 @@ export class CommitExtractedDataUseCase {
       }
 
       if (legData.foundationCatalogRefId) {
-        const item = await this.catalogRepository.findById(legData.foundationCatalogRefId);
+        const item = await this.catalogRepository.findById(
+          legData.foundationCatalogRefId,
+        );
         if (item) {
           const kind = FOUNDATION_TYPE_KIND_MAP[item.typeCode] ?? item.kind;
-          if (kind === 'CAISSON') {
-            leg.foundation = new CaissonFoundation(item.geometry as any, item.catalogRefId);
+          if (kind === "CAISSON") {
+            leg.foundation = new CaissonFoundation(
+              item.geometry as any,
+              item.catalogRefId,
+            );
           } else {
-            leg.foundation = new FootingFoundation(item.geometry as any, legData.foundationAzimuth ?? 0, item.catalogRefId);
+            leg.foundation = new FootingFoundation(
+              item.geometry as any,
+              legData.foundationAzimuth ?? 0,
+              item.catalogRefId,
+            );
           }
         }
       }
@@ -105,12 +138,18 @@ export class CommitExtractedDataUseCase {
     }
   }
 
-  private async applyElementsData(tower: Tower, elements: ExtractedElementParams[]): Promise<void> {
+  private async applyElementsData(
+    tower: Tower,
+    elements: ExtractedElementParams[],
+  ): Promise<void> {
     for (const elData of elements) {
       const el = tower.getElement(elData.elementId);
       if (!el) continue;
 
-      if (elData.naturalElevation != null && elData.concreteCastingElevation != null) {
+      if (
+        elData.naturalElevation != null &&
+        elData.concreteCastingElevation != null
+      ) {
         el.surveyPoint = new SurveyPoint(
           elData.naturalElevation,
           elData.concreteCastingElevation,
@@ -118,7 +157,10 @@ export class CommitExtractedDataUseCase {
         );
       }
 
-      if (elData.stayHorizontalAngleDeg != null && elData.stayInclinationAngleDeg != null) {
+      if (
+        elData.stayHorizontalAngleDeg != null &&
+        elData.stayInclinationAngleDeg != null
+      ) {
         el.stay = {
           horizontalAngleDeg: elData.stayHorizontalAngleDeg,
           inclinationAngleDeg: elData.stayInclinationAngleDeg,
@@ -126,13 +168,22 @@ export class CommitExtractedDataUseCase {
       }
 
       if (elData.foundationCatalogRefId) {
-        const item = await this.catalogRepository.findById(elData.foundationCatalogRefId);
+        const item = await this.catalogRepository.findById(
+          elData.foundationCatalogRefId,
+        );
         if (item) {
           const kind = FOUNDATION_TYPE_KIND_MAP[item.typeCode] ?? item.kind;
-          if (kind === 'CAISSON') {
-            el.foundation = new CaissonFoundation(item.geometry as any, item.catalogRefId);
+          if (kind === "CAISSON") {
+            el.foundation = new CaissonFoundation(
+              item.geometry as any,
+              item.catalogRefId,
+            );
           } else {
-            el.foundation = new FootingFoundation(item.geometry as any, 0, item.catalogRefId);
+            el.foundation = new FootingFoundation(
+              item.geometry as any,
+              0,
+              item.catalogRefId,
+            );
           }
         }
       }

@@ -1,4 +1,4 @@
-import { Point2D } from '@lt/shared-dtos';
+import { Point2D } from "@lt/shared-dtos";
 
 export interface StayPositionResult {
   radialDistance: number;
@@ -34,7 +34,7 @@ export class StayGeometryService {
 
   computeRadialDistance(Hu: number, inclinationAngleDeg: number): number {
     if (inclinationAngleDeg <= 0 || inclinationAngleDeg >= 90) {
-      throw new Error('V-205: inclination angle must be in (0°, 90°)');
+      throw new Error("V-205: inclination angle must be in (0°, 90°)");
     }
     const incRad = (inclinationAngleDeg * Math.PI) / 180;
     return Hu / Math.tan(incRad);
@@ -85,7 +85,11 @@ export class StayGeometryService {
    * Anchor offset = (elevFixation - cotaPF) * stayTangent
    * elevFixation = elevation of the stay attachment point on the mast (= PC + DH).
    */
-  computeAnchorOffset(elevFixation: number, cotaPF: number, stayTangent: number): number {
+  computeAnchorOffset(
+    elevFixation: number,
+    cotaPF: number,
+    stayTangent: number,
+  ): number {
     return (elevFixation - cotaPF) * stayTangent;
   }
 
@@ -104,7 +108,7 @@ export class StayGeometryService {
     const vertical = elevFixation - cotaPF;
     const length = Math.hypot(vertical, G) - 0.8;
     if (length <= 0) {
-      throw new Error('V-031: computed cable cut length is ≤ 0');
+      throw new Error("V-031: computed cable cut length is ≤ 0");
     }
     return length;
   }
@@ -117,16 +121,31 @@ export class StayGeometryService {
     const { cotaPF, P5, XCC, elevFixation, distProj, stayTangent } = input;
 
     if (cotaPF <= 0) {
-      throw new Error('V-030: cotaPF must be > 0');
+      throw new Error("V-030: cotaPF must be > 0");
     }
 
     const alfa = this.computeAlfa(cotaPF, P5);
     const adjustedNCC = this.computeAdjustedNCC(alfa, XCC, cotaPF);
     const adjustedHC = this.computeAdjustedHC(alfa, XCC, cotaPF);
-    const anchorOffset = this.computeAnchorOffset(elevFixation, cotaPF, stayTangent);
+    const anchorOffset = this.computeAnchorOffset(
+      elevFixation,
+      cotaPF,
+      stayTangent,
+    );
     const realDistance = this.computeRealAnchorDistance(distProj, anchorOffset);
-    const cableCutLength = this.computeCableLength(elevFixation, cotaPF, realDistance);
+    const cableCutLength = this.computeCableLength(
+      elevFixation,
+      cotaPF,
+      realDistance,
+    );
 
-    return { alfa, adjustedNCC, adjustedHC, anchorOffset, realDistance, cableCutLength };
+    return {
+      alfa,
+      adjustedNCC,
+      adjustedHC,
+      anchorOffset,
+      realDistance,
+      cableCutLength,
+    };
   }
 }

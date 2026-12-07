@@ -1,4 +1,4 @@
-import { UserRole } from '../../domain/entities/user.entity';
+import { UserRole } from "../../domain/entities/user.entity";
 
 export interface JwtPayload {
   sub: string;
@@ -17,4 +17,4 @@ export interface TokenServicePort {
   verifyRefreshToken(token: string): Promise<JwtPayload>;
 }
 
-export const TOKEN_SERVICE = Symbol('TOKEN_SERVICE');
+export const TOKEN_SERVICE = Symbol("TOKEN_SERVICE");

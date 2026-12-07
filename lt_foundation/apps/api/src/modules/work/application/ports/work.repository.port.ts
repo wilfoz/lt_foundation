@@ -1,4 +1,4 @@
-import { WorkEntity, WorkStatus } from '../../domain/entities/work.entity';
+import { WorkEntity, WorkStatus } from "../../domain/entities/work.entity";
 
 export interface CreateWorkInput {
   name: string;
@@ -16,8 +16,10 @@ export interface WorkListFilters {
 export interface WorkRepositoryPort {
   create(input: CreateWorkInput): Promise<WorkEntity>;
   findById(id: string): Promise<WorkEntity | null>;
-  findAll(filters?: WorkListFilters): Promise<{ items: WorkEntity[]; total: number }>;
+  findAll(
+    filters?: WorkListFilters,
+  ): Promise<{ items: WorkEntity[]; total: number }>;
   updateStatus(id: string, status: WorkStatus): Promise<WorkEntity>;
 }
 
-export const WORK_REPOSITORY = Symbol('WORK_REPOSITORY');
+export const WORK_REPOSITORY = Symbol("WORK_REPOSITORY");

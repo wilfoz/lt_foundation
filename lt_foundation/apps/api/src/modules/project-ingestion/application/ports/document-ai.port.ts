@@ -17,7 +17,11 @@ export interface OcrRegionResult {
 
 export abstract class DocumentAiPort {
   /** OCR a full page of a PDF or image file. */
-  abstract ocrPage(buffer: Buffer, filename: string, page?: number): Promise<OcrPageResult>;
+  abstract ocrPage(
+    buffer: Buffer,
+    filename: string,
+    page?: number,
+  ): Promise<OcrPageResult>;
 
   /** OCR only the bounding-box region returned by Roboflow (faster). */
   abstract ocrRegion(

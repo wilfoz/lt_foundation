@@ -1,9 +1,9 @@
-import { AngleDto } from './angle.dto';
-import { FoundationSelectionDto, StubDto } from './foundation.dto';
+import { AngleDto } from "./angle.dto";
+import { FoundationSelectionDto, StubDto } from "./foundation.dto";
 
-export type TowerClassification = 'SELF_SUPPORTING' | 'GUYED';
-export type LegId = 'A' | 'B' | 'C' | 'D';
-export type ElementId = 'MC' | 'A' | 'B' | 'C' | 'D';
+export type TowerClassification = "SELF_SUPPORTING" | "GUYED";
+export type LegId = "A" | "B" | "C" | "D";
+export type ElementId = "MC" | "A" | "B" | "C" | "D";
 
 export interface SurveyPointDto {
   naturalElevation: number;

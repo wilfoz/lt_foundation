@@ -3,7 +3,7 @@ export class Angle {
     readonly deg: number,
     readonly min: number,
     readonly sec: number,
-    readonly dir?: 'D' | 'E',
+    readonly dir?: "D" | "E",
   ) {
     if (deg < 0 || min < 0 || min >= 60 || sec < 0 || sec >= 60) {
       throw new Error(`Invalid angle: ${deg}° ${min}' ${sec}"`);
@@ -18,7 +18,7 @@ export class Angle {
     return (this.toDecimalDegrees() * Math.PI) / 180;
   }
 
-  static fromDecimalDegrees(decimal: number, dir?: 'D' | 'E'): Angle {
+  static fromDecimalDegrees(decimal: number, dir?: "D" | "E"): Angle {
     const deg = Math.floor(decimal);
     const minDecimal = (decimal - deg) * 60;
     const min = Math.floor(minDecimal);

@@ -1,9 +1,9 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { Injectable, signal, computed, inject } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { Router } from "@angular/router";
+import { firstValueFrom } from "rxjs";
 
-export type UserRole = 'ADMIN' | 'ENGINEER' | 'REVIEWER' | 'VIEWER';
+export type UserRole = "ADMIN" | "ENGINEER" | "REVIEWER" | "VIEWER";
 
 export interface AuthUser {
   id: string;
@@ -22,10 +22,10 @@ interface RefreshResponse {
   accessToken: string;
 }
 
-const ACCESS_KEY = 'lt_access_token';
-const REFRESH_KEY = 'lt_refresh_token';
+const ACCESS_KEY = "lt_access_token";
+const REFRESH_KEY = "lt_refresh_token";
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: "root" })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
@@ -42,7 +42,7 @@ export class AuthService {
 
   async login(email: string, password: string): Promise<void> {
     const res = await firstValueFrom(
-      this.http.post<LoginResponse>('/api/v1/auth/login', { email, password }),
+      this.http.post<LoginResponse>("/api/v1/auth/login", { email, password }),
     );
     this._accessToken = res.accessToken;
     localStorage.setItem(ACCESS_KEY, res.accessToken);
@@ -55,7 +55,9 @@ export class AuthService {
     if (!refreshToken) return false;
     try {
       const res = await firstValueFrom(
-        this.http.post<RefreshResponse>('/api/v1/auth/refresh', { refreshToken }),
+        this.http.post<RefreshResponse>("/api/v1/auth/refresh", {
+          refreshToken,
+        }),
       );
       this._accessToken = res.accessToken;
       localStorage.setItem(ACCESS_KEY, res.accessToken);
@@ -68,10 +70,10 @@ export class AuthService {
 
   async logout(): Promise<void> {
     try {
-      await firstValueFrom(this.http.post('/api/v1/auth/logout', {}));
+      await firstValueFrom(this.http.post("/api/v1/auth/logout", {}));
     } finally {
       this.clearSession();
-      this.router.navigate(['/login']);
+      this.router.navigate(["/login"]);
     }
   }
 

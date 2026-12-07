@@ -3,12 +3,15 @@
 ## 1. Padrão de Documentação
 
 ### 1.1 Convenção de Nomes
+
 - Arquivos prefixados por número de duas posições (`NN_NOME.md`) indicando ordem de leitura.
 - Substantivos em PT-BR, MAIÚSCULAS para domínios principais.
 - Termos de domínio em PT-BR; termos técnicos de arquitetura podem permanecer em EN (Hexagonal, Adapter, Port).
 
 ### 1.2 Template Obrigatório de Seções
+
 Toda spec deve conter, na ordem:
+
 1. **Objetivo**
 2. **Escopo** (in/out of scope)
 3. **Glossário** (somente termos específicos da spec)
@@ -24,6 +27,7 @@ Toda spec deve conter, na ordem:
 13. **TODO / Pendências** (itens marcados como `unknown`)
 
 ### 1.3 Estilo de Escrita
+
 - Frases curtas, voz ativa, imperativo onde fizer sentido.
 - Sem emojis.
 - Tabelas para qualquer enumeração com >3 itens estruturados.
@@ -31,30 +35,31 @@ Toda spec deve conter, na ordem:
 - Identificadores estáveis: `RN-###`, `V-###`, `CA-###`, `EP-###` (endpoint).
 
 ### 1.4 Marcação de Lacunas
+
 - Qualquer parâmetro não confirmado deve ser marcado explicitamente como `unknown` e listado na seção **TODO / Pendências** do arquivo correspondente.
 
 ---
 
 ## 2. Mapa de Specs
 
-| # | Arquivo | Conteúdo | Status |
-|---|---------|----------|--------|
-| 00 | `00_INDEX.md` | Este índice, padrão, mapa e premissas globais. | ✅ |
-| 05 | `05_ARCHITECTURE_AND_STACK.md` | Stack, Clean Architecture, Hexagonal, pipeline híbrido de IA, TDD, convenções. | ✅ |
-| 10 | `10_DOMAIN_OVERVIEW.md` | DDD, bounded contexts, agregados, modelos teórico vs campo. | ✅ |
-| 15 | `15_OBRA.md` | Gestão de Obra — agregado raiz do sistema. | ✅ |
-| 20 | `20_AUTOPORTANTES.md` | Torres autoportantes, fundações por perna (A/B/C/D). | ✅ |
-| 25 | `25_DOCUMENT_INGESTION.md` | Pipeline: Upload → Roboflow → OCR/Document AI → Parser → Fila. | ✅ |
-| 30 | `30_ESTAIADAS.md` | Torres estaiadas, Mastro Central + Estais (A/B/C/D). | ✅ |
-| 35 | `35_VALIDATION_HUMANA.md` | Validação humana obrigatória de dados extraídos. | ✅ |
-| 40 | `40_FUNDACOES_TUBULAO.md` | Fundações tubulão: TM (Mercado), TE (Estacado), TR (Reta). | ✅ |
-| 41 | `41_FUNDACOES_SAPATA.md` | Fundações sapata: S (Simples) e SM (com Monólito/Pedestal). | ✅ |
-| 42 | `42_FUNDACOES_VIGA.md` | Fundação Viga Engastada (VE) — exclusivo para estais. | 📋 TODO |
-| 45 | `45_AUTH.md` | Autenticação, perfis de acesso (RBAC), rastreabilidade. | ✅ |
-| 50 | `50_VALIDACOES_E_ALERTAS.md` | Catálogo global de validações e alertas (V-001..V-017+). | ✅ |
-| 55 | `55_CATALOGO_FUNDACOES.md` | Catálogo tipificado TM/TE/TR/S/SM/VE — seleção e versionamento. | ✅ |
-| 60 | `60_CALCULOS_E_FORMULARIOS.md` | Motor de cálculo: fórmulas, ângulos, locação, volumes. | ✅ |
-| 70 | `70_API_CONTRATOS.md` | Contratos REST/NestJS — DTOs e endpoints. | ✅ |
+| #   | Arquivo                        | Conteúdo                                                                       | Status  |
+| --- | ------------------------------ | ------------------------------------------------------------------------------ | ------- |
+| 00  | `00_INDEX.md`                  | Este índice, padrão, mapa e premissas globais.                                 | ✅      |
+| 05  | `05_ARCHITECTURE_AND_STACK.md` | Stack, Clean Architecture, Hexagonal, pipeline híbrido de IA, TDD, convenções. | ✅      |
+| 10  | `10_DOMAIN_OVERVIEW.md`        | DDD, bounded contexts, agregados, modelos teórico vs campo.                    | ✅      |
+| 15  | `15_OBRA.md`                   | Gestão de Obra — agregado raiz do sistema.                                     | ✅      |
+| 20  | `20_AUTOPORTANTES.md`          | Torres autoportantes, fundações por perna (A/B/C/D).                           | ✅      |
+| 25  | `25_DOCUMENT_INGESTION.md`     | Pipeline: Upload → Roboflow → OCR/Document AI → Parser → Fila.                 | ✅      |
+| 30  | `30_ESTAIADAS.md`              | Torres estaiadas, Mastro Central + Estais (A/B/C/D).                           | ✅      |
+| 35  | `35_VALIDATION_HUMANA.md`      | Validação humana obrigatória de dados extraídos.                               | ✅      |
+| 40  | `40_FUNDACOES_TUBULAO.md`      | Fundações tubulão: TM (Mercado), TE (Estacado), TR (Reta).                     | ✅      |
+| 41  | `41_FUNDACOES_SAPATA.md`       | Fundações sapata: S (Simples) e SM (com Monólito/Pedestal).                    | ✅      |
+| 42  | `42_FUNDACOES_VIGA.md`         | Fundação Viga Engastada (VE) — exclusivo para estais.                          | 📋 TODO |
+| 45  | `45_AUTH.md`                   | Autenticação, perfis de acesso (RBAC), rastreabilidade.                        | ✅      |
+| 50  | `50_VALIDACOES_E_ALERTAS.md`   | Catálogo global de validações e alertas (V-001..V-017+).                       | ✅      |
+| 55  | `55_CATALOGO_FUNDACOES.md`     | Catálogo tipificado TM/TE/TR/S/SM/VE — seleção e versionamento.                | ✅      |
+| 60  | `60_CALCULOS_E_FORMULARIOS.md` | Motor de cálculo: fórmulas, ângulos, locação, volumes.                         | ✅      |
+| 70  | `70_API_CONTRATOS.md`          | Contratos REST/NestJS — DTOs e endpoints.                                      | ✅      |
 
 ---
 
@@ -70,17 +75,17 @@ Toda spec deve conter, na ordem:
 
 ### Bounded Contexts
 
-| Context | Módulo NestJS | Responsabilidade principal |
-|---------|--------------|---------------------------|
-| `auth` | `AuthModule` | Login, JWT, perfis RBAC, `SystemAuditLog` |
-| `obra` | `ObraModule` | **Raiz do sistema** — obras, torres, documentos, locações |
-| `tower-catalog` | `TowerModule` | Tipos de torre, extensão, classificação elétrica |
-| `document-ingestion` | `IngestionModule` | Upload PDF/Excel, Roboflow, OCR/Document AI, parser, jobs |
-| `human-validation` | `ValidationModule` | Fila de revisão, edição, aprovação, auditoria de campos |
-| `foundation-catalog` | `CatalogModule` | Catálogo tipificado TM/TE/TR/S/SM/VE |
-| `foundation-design` | `FoundationModule` | Cálculo de fundações (autoportante e estaiada) |
-| `survey` | `SurveyModule` | Cotas de campo (Nc, Ncc), locação topográfica |
-| `report-emission` | `ReportModule` | Página web de inputs/cálculos/validações + exportação XLSX/PDF sob demanda |
+| Context              | Módulo NestJS      | Responsabilidade principal                                                 |
+| -------------------- | ------------------ | -------------------------------------------------------------------------- |
+| `auth`               | `AuthModule`       | Login, JWT, perfis RBAC, `SystemAuditLog`                                  |
+| `obra`               | `ObraModule`       | **Raiz do sistema** — obras, torres, documentos, locações                  |
+| `tower-catalog`      | `TowerModule`      | Tipos de torre, extensão, classificação elétrica                           |
+| `document-ingestion` | `IngestionModule`  | Upload PDF/Excel, Roboflow, OCR/Document AI, parser, jobs                  |
+| `human-validation`   | `ValidationModule` | Fila de revisão, edição, aprovação, auditoria de campos                    |
+| `foundation-catalog` | `CatalogModule`    | Catálogo tipificado TM/TE/TR/S/SM/VE                                       |
+| `foundation-design`  | `FoundationModule` | Cálculo de fundações (autoportante e estaiada)                             |
+| `survey`             | `SurveyModule`     | Cotas de campo (Nc, Ncc), locação topográfica                              |
+| `report-emission`    | `ReportModule`     | Página web de inputs/cálculos/validações + exportação XLSX/PDF sob demanda |
 
 ---
 
@@ -133,20 +138,21 @@ Motor de Cálculo
 
 Responsabilidades por componente:
 
-| Componente | Responsabilidade |
-|-----------|-----------------|
-| **Roboflow** | Detecção de regiões e layout (bounding boxes + labels) |
-| **OCR / Document AI** | Extração de texto de regiões detectadas |
-| **Parser interno** | Transformação de campos brutos em JSON estruturado |
-| **Sistema interno** | Validação + persistência + cálculo |
+| Componente            | Responsabilidade                                       |
+| --------------------- | ------------------------------------------------------ |
+| **Roboflow**          | Detecção de regiões e layout (bounding boxes + labels) |
+| **OCR / Document AI** | Extração de texto de regiões detectadas                |
+| **Parser interno**    | Transformação de campos brutos em JSON estruturado     |
+| **Sistema interno**   | Validação + persistência + cálculo                     |
 
 ---
 
 ## 5. Premissas Globais
 
 ### Torres
+
 - **Autoportante**: exatamente 4 pernas (A, B, C, D) — `RN-001`.
-- **Estaiada**:  1 ou 2 MC + exatamente 4 estais (A, B, C, D) — `RN-002`.
+- **Estaiada**: 1 ou 2 MC + exatamente 4 estais (A, B, C, D) — `RN-002`.
 - Mistura de tipos de fundação permitida na mesma torre — `RN-004`.
 - Seleção de fundação **obrigatória** por perna/elemento antes do cálculo — `RN-005`.
 - Cálculo bloqueado se qualquer entrada obrigatória ausente — `RN-006`.
@@ -190,6 +196,7 @@ Responsabilidades por componente:
 - Rastreabilidade obrigatória: documento → campo extraído → aprovação humana → cálculo.
 
 ### Dados e Auditoria
+
 - Nenhum dado extraído por IA utilizado sem validação humana — `RN-207`.
 - Toda edição humana auditada (quem, quando, antes/depois) — `RN-304`.
 - Emissão final bloqueada se qualquer validação BLOQUEANTE ativa — `V-016`.
@@ -198,18 +205,18 @@ Responsabilidades por componente:
 
 ## 6. Páginas de Frontend (Angular v20+)
 
-| Rota | Página |
-|------|--------|
-| `/auth/login` | Login |
-| `/dashboard` | Dashboard — resumo geral de obras e pendências |
-| `/obras` | Lista e criação de obras |
-| `/obras/:id` | Detalhe da obra (torres, documentos, validações) |
-| `/obras/:id/torres` | Torres da obra |
-| `/obras/:id/documentos` | Documentos e status do pipeline de ingestão |
-| `/obras/:id/validacao` | Fila de validação humana |
-| `/obras/:id/catalogo` | Catálogo de fundações da obra (por obra — tipos extraídos de FD ou cadastrados manualmente) |
-| `/torres/:id/autoportante` | Cálculo de torre autoportante |
-| `/torres/:id/estaiada` | Cálculo de torre estaiada |
+| Rota                       | Página                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| `/auth/login`              | Login                                                                                       |
+| `/dashboard`               | Dashboard — resumo geral de obras e pendências                                              |
+| `/obras`                   | Lista e criação de obras                                                                    |
+| `/obras/:id`               | Detalhe da obra (torres, documentos, validações)                                            |
+| `/obras/:id/torres`        | Torres da obra                                                                              |
+| `/obras/:id/documentos`    | Documentos e status do pipeline de ingestão                                                 |
+| `/obras/:id/validacao`     | Fila de validação humana                                                                    |
+| `/obras/:id/catalogo`      | Catálogo de fundações da obra (por obra — tipos extraídos de FD ou cadastrados manualmente) |
+| `/torres/:id/autoportante` | Cálculo de torre autoportante                                                               |
+| `/torres/:id/estaiada`     | Cálculo de torre estaiada                                                                   |
 
 ---
 

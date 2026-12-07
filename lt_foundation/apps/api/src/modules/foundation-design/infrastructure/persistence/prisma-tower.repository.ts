@@ -1,12 +1,18 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../shared/prisma.service';
-import { TowerRepository } from '../../application/ports/tower.repository';
-import { Tower } from '../../domain/entities/tower.entity';
-import { Leg } from '../../domain/entities/leg.entity';
-import { TowerElement, AnchorPoint } from '../../domain/entities/tower-element.entity';
-import { CaissonFoundation, FootingFoundation } from '../../domain/entities/foundation.entity';
-import { SurveyPoint } from '../../domain/entities/survey-point.entity';
-import { Angle } from '../../domain/value-objects/angle.vo';
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../../../../shared/prisma.service";
+import { TowerRepository } from "../../application/ports/tower.repository";
+import { Tower } from "../../domain/entities/tower.entity";
+import { Leg } from "../../domain/entities/leg.entity";
+import {
+  TowerElement,
+  AnchorPoint,
+} from "../../domain/entities/tower-element.entity";
+import {
+  CaissonFoundation,
+  FootingFoundation,
+} from "../../domain/entities/foundation.entity";
+import { SurveyPoint } from "../../domain/entities/survey-point.entity";
+import { Angle } from "../../domain/value-objects/angle.vo";
 
 /** Returns undefined when value is null/undefined; otherwise coerces to Number. */
 function toNum(v: unknown): number | undefined {
@@ -68,8 +74,13 @@ export class PrismaTowerRepository implements TowerRepository {
         data: {
           foundationKind: leg.foundation?.kind,
           foundationCatalogRefId: leg.foundation?.catalogRefId,
-          foundationGeometry: leg.foundation ? (leg.foundation as any).geometry : undefined,
-          foundationAzimuth: leg.foundation instanceof FootingFoundation ? leg.foundation.azimuth : undefined,
+          foundationGeometry: leg.foundation
+            ? (leg.foundation as any).geometry
+            : undefined,
+          foundationAzimuth:
+            leg.foundation instanceof FootingFoundation
+              ? leg.foundation.azimuth
+              : undefined,
           naturalElevation: leg.surveyPoint?.naturalElevation,
           concreteCastingElev: leg.surveyPoint?.concreteCastingElevation,
           distance: leg.surveyPoint?.distance,
@@ -87,12 +98,19 @@ export class PrismaTowerRepository implements TowerRepository {
         data: {
           foundationKind: el.foundation?.kind,
           foundationCatalogRefId: el.foundation?.catalogRefId,
-          foundationGeometry: el.foundation ? (el.foundation as any).geometry : undefined,
-          foundationAzimuth: el.foundation instanceof FootingFoundation ? el.foundation.azimuth : undefined,
+          foundationGeometry: el.foundation
+            ? (el.foundation as any).geometry
+            : undefined,
+          foundationAzimuth:
+            el.foundation instanceof FootingFoundation
+              ? el.foundation.azimuth
+              : undefined,
           naturalElevation: el.surveyPoint?.naturalElevation,
           concreteCastingElev: el.surveyPoint?.concreteCastingElevation,
           distance: el.surveyPoint?.distance,
-          stayHorizAngleDeg: el.stay ? Math.floor(el.stay.horizontalAngleDeg) : undefined,
+          stayHorizAngleDeg: el.stay
+            ? Math.floor(el.stay.horizontalAngleDeg)
+            : undefined,
           stayInclinationAngle: el.stay?.inclinationAngleDeg,
           stubType: el.stub?.type,
           stubLength: el.stub?.length,
@@ -121,7 +139,12 @@ export class PrismaTowerRepository implements TowerRepository {
   private toDomain(record: any): Tower {
     const deflectionAngle =
       record.deflectionDeg != null
-        ? new Angle(record.deflectionDeg, record.deflectionMin ?? 0, Number(record.deflectionSec ?? 0), record.deflectionDir)
+        ? new Angle(
+            record.deflectionDeg,
+            record.deflectionMin ?? 0,
+            Number(record.deflectionSec ?? 0),
+            record.deflectionDir,
+          )
         : undefined;
 
     const tower = new Tower({
@@ -133,10 +156,12 @@ export class PrismaTowerRepository implements TowerRepository {
       deflectionAngle,
     });
 
-    if (record.classification === 'SELF_SUPPORTING') {
+    if (record.classification === "SELF_SUPPORTING") {
       tower.legs = record.legs.map((l: any) => this.mapLeg(l));
     } else {
-      tower.guyedElements = record.guyedElements.map((e: any) => this.mapGuyedElement(e));
+      tower.guyedElements = record.guyedElements.map((e: any) =>
+        this.mapGuyedElement(e),
+      );
     }
 
     return tower;
@@ -145,15 +170,32 @@ export class PrismaTowerRepository implements TowerRepository {
   private mapLeg(l: any): Leg {
     const leg = new Leg(l.legId);
     if (l.foundationKind && l.foundationGeometry) {
-      leg.foundation = l.foundationKind === 'CAISSON'
-        ? new CaissonFoundation(l.foundationGeometry, l.foundationCatalogRefId)
-        : new FootingFoundation(l.foundationGeometry, Number(l.foundationAzimuth ?? 0), l.foundationCatalogRefId);
+      leg.foundation =
+        l.foundationKind === "CAISSON"
+          ? new CaissonFoundation(
+              l.foundationGeometry,
+              l.foundationCatalogRefId,
+            )
+          : new FootingFoundation(
+              l.foundationGeometry,
+              Number(l.foundationAzimuth ?? 0),
+              l.foundationCatalogRefId,
+            );
     }
     if (l.naturalElevation != null) {
-      leg.surveyPoint = new SurveyPoint(Number(l.naturalElevation), Number(l.concreteCastingElev), Number(l.distance ?? 0));
+      leg.surveyPoint = new SurveyPoint(
+        Number(l.naturalElevation),
+        Number(l.concreteCastingElev),
+        Number(l.distance ?? 0),
+      );
     }
     if (l.stubType) {
-      leg.stub = { type: l.stubType, length: Number(l.stubLength), embedment: Number(l.stubEmbedment), inclination: toNum(l.stubInclination) };
+      leg.stub = {
+        type: l.stubType,
+        length: Number(l.stubLength),
+        embedment: Number(l.stubEmbedment),
+        inclination: toNum(l.stubInclination),
+      };
     }
     return leg;
   }
@@ -161,18 +203,37 @@ export class PrismaTowerRepository implements TowerRepository {
   private mapGuyedElement(e: any): TowerElement {
     const el = new TowerElement(e.elementId);
     if (e.foundationKind && e.foundationGeometry) {
-      el.foundation = e.foundationKind === 'CAISSON'
-        ? new CaissonFoundation(e.foundationGeometry, e.foundationCatalogRefId)
-        : new FootingFoundation(e.foundationGeometry, Number(e.foundationAzimuth ?? 0), e.foundationCatalogRefId);
+      el.foundation =
+        e.foundationKind === "CAISSON"
+          ? new CaissonFoundation(
+              e.foundationGeometry,
+              e.foundationCatalogRefId,
+            )
+          : new FootingFoundation(
+              e.foundationGeometry,
+              Number(e.foundationAzimuth ?? 0),
+              e.foundationCatalogRefId,
+            );
     }
     if (e.naturalElevation != null) {
-      el.surveyPoint = new SurveyPoint(Number(e.naturalElevation), Number(e.concreteCastingElev), Number(e.distance ?? 0));
+      el.surveyPoint = new SurveyPoint(
+        Number(e.naturalElevation),
+        Number(e.concreteCastingElev),
+        Number(e.distance ?? 0),
+      );
     }
     if (e.stayHorizAngleDeg != null) {
-      el.stay = { horizontalAngleDeg: Number(e.stayHorizAngleDeg), inclinationAngleDeg: Number(e.stayInclinationAngle) };
+      el.stay = {
+        horizontalAngleDeg: Number(e.stayHorizAngleDeg),
+        inclinationAngleDeg: Number(e.stayInclinationAngle),
+      };
     }
     if (e.stubType) {
-      el.stub = { type: e.stubType, length: Number(e.stubLength), embedment: Number(e.stubEmbedment) };
+      el.stub = {
+        type: e.stubType,
+        length: Number(e.stubLength),
+        embedment: Number(e.stubEmbedment),
+      };
     }
     if (e.cotaPF != null) {
       el.anchorPoint = this.mapAnchorPoint(e);
@@ -194,7 +255,9 @@ export class PrismaTowerRepository implements TowerRepository {
     };
   }
 
-  private anchorPointToRecord(ap: AnchorPoint | undefined): Record<string, unknown> {
+  private anchorPointToRecord(
+    ap: AnchorPoint | undefined,
+  ): Record<string, unknown> {
     if (ap == null) return {};
     return {
       cotaPF: ap.cotaPF,

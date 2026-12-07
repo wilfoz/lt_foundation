@@ -1,9 +1,9 @@
-import { Foundation, Stub } from './foundation.entity';
-import { SurveyPoint } from './survey-point.entity';
-import { DataSource } from './tower.entity';
-import { FieldMeasurement } from './leg.entity';
+import { Foundation, Stub } from "./foundation.entity";
+import { SurveyPoint } from "./survey-point.entity";
+import { DataSource } from "./tower.entity";
+import { FieldMeasurement } from "./leg.entity";
 
-export type ElementId = 'MC' | 'A' | 'B' | 'C' | 'D';
+export type ElementId = "MC" | "A" | "B" | "C" | "D";
 
 export interface StayGeometry {
   horizontalAngleDeg: number;
@@ -48,7 +48,7 @@ export class TowerElement {
   anchorPoint?: AnchorPoint;
   theoreticalData?: StayFieldMeasurement;
   fieldData?: StayFieldMeasurement;
-  dataSource: DataSource = 'THEORETICAL';
+  dataSource: DataSource = "THEORETICAL";
 
   constructor(public readonly id: ElementId) {}
 

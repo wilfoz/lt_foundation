@@ -1,4 +1,4 @@
-import { Tower } from '../../domain/entities/tower.entity';
+import { Tower } from "../../domain/entities/tower.entity";
 
 export abstract class TowerRepository {
   abstract findById(id: string): Promise<Tower | null>;
