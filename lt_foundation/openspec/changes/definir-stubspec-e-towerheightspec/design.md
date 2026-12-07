@@ -39,6 +39,33 @@ humana obrigatória (ADR 0004), catálogo por obra (RN-510).
 - **`locationStatus = THEORETICAL`** no seed de height; o recálculo com campo (RN-209/RN-212) é de outra
   change (`foundation-design`).
 
+## Integração validação→tower-catalog (grupo 5)
+
+Decisões tomadas na implementação do fluxo pós-aprovação (RN-220):
+
+- **Orquestração por evento de domínio (desacoplado).** Ao aprovar um `ReviewItem` cujo
+  `entityType ∈ {TOWER_STUB, TOWER_HEIGHT}`, o contexto `validation` emite
+  `ReviewItemApprovedEvent` (via `@nestjs/event-emitter`). Um listener no `tower-catalog`
+  consome o evento e chama os use cases de registro do grupo 3. Alternativa (use case da
+  validação chamando o do catálogo diretamente) descartada para não acoplar os contextos.
+- **Fonte do payload: `data` do ParsedRecord carregado no `ReviewItem`.** O `ReviewItem`
+  ganha uma coluna `data Json?` que guarda o payload parseado sob revisão (o que a spec 25
+  chama `ParsedRecord.data`, coerente com o campo `parsedRecordId` já existente). A pipeline
+  de ingestão (fora do escopo desta change) popula esse campo; o evento o transporta. O
+  listener traduz `data` → payloads do grupo 3 via um _assembler_ por `entityType`,
+  expandindo variantes (um `StubSpec` por `stubVariant`; um `TowerHeightSpec` por extensão).
+- **Contrato do `data` = contrato do grupo 3, não o schema da spec 25 §9.2/§9.3.** O schema
+  de stub da spec 25 (`topHeight/baseDepth/section`) precede e diverge do modelo de domínio
+  desta change (cotas topo/base `Point2D` + segmentos A–I), obtido da validação de contexto
+  `VALIDACAO-CONTEXTO-TECNICA-V1` (2026-12-06). As specs delta desta capability
+  (`openspec/specs/tower-catalog/`) são a fonte de verdade; a spec 25 é atualizada só como
+  rastro. O assembler consome a estrutura nova, não a antiga.
+- **V-214 (tabela de locação vazia) é alerta, não persistência silenciosa.** Quando o
+  payload de `TOWER_HEIGHT` traz a tabela de locação com 0 linhas, o assembler sinaliza
+  alerta e não registra o seed teórico sem revisão — ausência nunca vira zero.
+- **Enum `ReviewEntityType` ganha `TOWER_STUB` e `TOWER_HEIGHT`** (migração aditiva), já
+  previstos na spec 25 (`EntityType`).
+
 ## Risks / Trade-offs
 
 - **ES-A0 sem camada de texto (OCR total), baixa confiança (RN-217/V-213).** → Mitigação: campos entram como

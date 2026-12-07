@@ -15,6 +15,7 @@ import { JwtAuthGuard } from "../../auth/presentation/guards/jwt-auth.guard";
 import { CurrentUser } from "../../auth/presentation/decorators/current-user.decorator";
 import { JwtPayload } from "../../auth/application/ports/token-service.port";
 import { PrismaReviewRepository } from "../infrastructure/prisma-review.repository";
+import { ApproveReviewItemUseCase } from "../application/use-cases/approve-review-item.use-case";
 
 class OverrideFieldDto {
   value: unknown;
@@ -30,7 +31,10 @@ class RejectDto {
 @UseGuards(JwtAuthGuard)
 @Controller()
 export class ValidationController {
-  constructor(private readonly repo: PrismaReviewRepository) {}
+  constructor(
+    private readonly repo: PrismaReviewRepository,
+    private readonly approveReviewItem: ApproveReviewItemUseCase,
+  ) {}
 
   @Get("api/v1/obras/:workId/validacao")
   @ApiOperation({ summary: "Fila de revisão de uma obra" })
@@ -86,7 +90,7 @@ export class ValidationController {
   @ApiOperation({ summary: "Aprovar ReviewItem (RN-301)" })
   async approve(@Param("id") id: string, @CurrentUser() user: JwtPayload) {
     try {
-      return await this.repo.approve(id, user.sub);
+      return await this.approveReviewItem.execute(id, user.sub);
     } catch (e: any) {
       throw new BadRequestException(e.message);
     }

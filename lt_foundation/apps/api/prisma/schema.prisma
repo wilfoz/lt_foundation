@@ -97,6 +97,8 @@ enum ReviewEntityType {
   STAY
   FOUNDATION
   LOCATION
+  TOWER_STUB // ES-A0 / STUB_DRAWING → tower-catalog StubSpec (RN-220)
+  TOWER_HEIGHT // ES-A1 / HEIGHT_FORMATION → tower-catalog TowerHeightSpec (RN-220)
 }
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
@@ -202,6 +204,9 @@ model ReviewItem {
   entityType      ReviewEntityType
   status          ReviewStatus     @default(PENDING)
   parsedRecordId  String?
+  // Payload parseado sob revisão (ParsedRecord.data da spec 25). Populado pela
+  // ingestão; transportado ao catálogo no evento de aprovação (RN-220).
+  data            Json?
   rejectionReason String?
   reviewedById    String?
   reviewedAt      DateTime?

@@ -44,12 +44,12 @@
 
 ## 5. Ingestão — contrato e persistência pós-aprovação
 
-- [ ] 5.1 Escrever testes de que, ao aprovar um `ReviewItem` de `STUB_DRAWING` (EntityType `TOWER_STUB`) e de
+- [x] 5.1 Escrever testes de que, ao aprovar um `ReviewItem` de `STUB_DRAWING` (EntityType `TOWER_STUB`) e de
       `HEIGHT_FORMATION` (EntityType `TOWER_HEIGHT`), o dado é persistido no `tower-catalog` da obra; e que
       tabela de locação vazia gera alerta (V-214). Testes falham sem a ligação.
-- [ ] 5.2 Implementar o fluxo de persistência pós-aprovação (consumir o `ParsedRecord` aprovado → use case do
+- [x] 5.2 Implementar o fluxo de persistência pós-aprovação (consumir o `ParsedRecord` aprovado → use case do
       grupo 3) no ponto de integração validação→tower-catalog; verificar com 5.1 verde.
-- [ ] 5.3 Expor a consulta de compatibilidade stub×fundação para a seleção de fundação (apoio a
+- [x] 5.3 Expor a consulta de compatibilidade stub×fundação para a seleção de fundação (apoio a
       V-106/V-208/V-504); testar que seção fora da faixa marca validação bloqueante.
 
 ## 6. Verificação de integração
