@@ -17,12 +17,14 @@ import { UploadProjectDocumentUseCase } from "../../application/use-cases/upload
 import { ExtractProjectDataUseCase } from "../../application/use-cases/extract-project-data.use-case";
 import { ValidateExtractedDataUseCase } from "../../application/use-cases/validate-extracted-data.use-case";
 import { CommitExtractedDataUseCase } from "../../application/use-cases/commit-extracted-data.use-case";
+import { IngestEngineeringSheetUseCase } from "../../application/use-cases/ingest-engineering-sheet.use-case";
 import { ProjectDocumentRepository } from "../../application/ports/project-document.repository";
 import { ExtractedDataRepository } from "../../application/ports/extracted-data.repository";
 import {
   UploadProjectDto,
   ValidateExtractedDataDto,
 } from "../dtos/upload-project.dto";
+import { IngestEngineeringSheetDto } from "../dtos/ingest-engineering-sheet.dto";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
 
@@ -34,6 +36,7 @@ export class ProjectIngestionController {
     private readonly extract: ExtractProjectDataUseCase,
     private readonly validate: ValidateExtractedDataUseCase,
     private readonly commit: CommitExtractedDataUseCase,
+    private readonly ingestSheet: IngestEngineeringSheetUseCase,
     private readonly docRepo: ProjectDocumentRepository,
     private readonly extractedRepo: ExtractedDataRepository,
   ) {}
@@ -105,6 +108,20 @@ export class ProjectIngestionController {
   })
   async commitData(@Param("documentId") documentId: string) {
     return this.commit.execute(documentId);
+  }
+
+  @Post("engineering-sheet/ingest")
+  @ApiOperation({
+    summary:
+      "Classifica (RN-214), parseia e enfileira ES-A0/ES-A1 na validação (RN-220)",
+  })
+  async ingestEngineeringSheet(@Body() dto: IngestEngineeringSheetDto) {
+    return this.ingestSheet.execute({
+      workId: dto.workId,
+      filename: dto.filename,
+      documentTypeOverride: dto.documentTypeOverride,
+      sheet: dto.sheet,
+    });
   }
 
   @Get()
