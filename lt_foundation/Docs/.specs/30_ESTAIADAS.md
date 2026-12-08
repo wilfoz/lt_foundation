@@ -183,6 +183,11 @@ FundacaoEstai   'TSBE' | 'TCBE' | 'VPME' | 'ESTE' | 'ESTHE'
 - **RN-223**: Locação (planilha) NUNCA pode usar `distProj` teórico diretamente — deve usar `realDistance` (já corrigida por terreno e afastamento).
 - **RN-224**: A Tab. Alt. Torres é fonte primária de ângulos e tangentes via HLOOKUP; recalculo NÃO substitui essa tabela — usa a base teórica + correções por terreno.
 
+> **Rastro (change `foundation-design-consome-tower-catalog`)**: o seed teórico A/B/C/D/H/L (RN-208/RN-224)
+> é obtido do `tower-catalog` (`TowerHeightSpec`) e aplicado como ponto de partida da locação estaiada pela
+> capability `foundation-design/stay-location-seed` (`openspec/specs/foundation-design/stay-location-seed/`).
+> Ausência do seed bloqueia o cálculo (RN-006); o seed nunca é locação final (RN-209/RN-212).
+
 ### Tipos de Torre e Constantes de Estai
 
 - **RN-213**: A **tangente do estai** e o **ângulo** são determinados pelo tipo de torre:
