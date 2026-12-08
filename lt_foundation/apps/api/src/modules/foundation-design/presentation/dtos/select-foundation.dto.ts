@@ -19,4 +19,9 @@ export class SelectFoundationDto {
   @Min(0)
   @Max(360)
   azimuth?: number;
+  // Escopo da obra: habilita a verificação de compatibilidade stub×seção na seleção.
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  workId?: string;
 }

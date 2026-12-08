@@ -30,16 +30,18 @@ export class GuyedController {
     @Param("elementId") elementId: ElementId,
     @Body() dto: SelectFoundationDto,
   ) {
-    await this.selectFoundationUseCase.execute({
+    const stubCompatibility = await this.selectFoundationUseCase.execute({
       towerId,
       elementId,
       foundationKind: dto.kind,
       catalogRefId: dto.catalogRefId,
       azimuth: dto.azimuth,
+      workId: dto.workId,
     });
     return {
       elementId,
       foundation: { kind: dto.kind, catalogRefId: dto.catalogRefId },
+      stubCompatibility,
     };
   }
 
