@@ -732,6 +732,13 @@ interface TowerListParsedData {
 
 ## 13. TODO / Pendências
 
+> **Rastro (change `parser-ingestao-es-a0-a1`)**: o parser de `STUB_DRAWING`/`HEIGHT_FORMATION` (campos
+> extraídos → `ParsedRecord.data` no contrato do `tower-catalog`), a classificação por filename (RN-214) e o
+> enfileiramento de `ReviewItem` (RN-205/RN-207/RN-220) passaram a estar **definidos** — capabilities em
+> `openspec/specs/project-ingestion/{document-classification,engineering-sheet-parsing,review-queue-enqueue}`.
+> Permanece fora de escopo (abaixo): extração OCR/Roboflow real, provider OCR definitivo e o classificador
+> automático além do hint de filename.
+
 ### Mapeamento de campos (requer documentos reais)
 
 - Mapeamento completo de campos `CALC_MEMORY`: **TODO — aguardar documento de memória de cálculo real**.
@@ -744,7 +751,8 @@ interface TowerListParsedData {
 - Provider OCR definitivo (Google Document AI vs AWS Textract vs Azure Form Recognizer): **TODO**.
 - Threshold de confiança por tipo de campo (numérico vs texto vs enum): **TODO calibrar**.
 - Modelos Roboflow: IDs de workspace e model para cada `documentType`: **TODO configurar e treinar**.
-- Classificador automático de `documentType` (além do hint de filename): **TODO**.
+- Classificador automático de `documentType` (além do hint de filename): **TODO** (o hint por filename RN-214
+  já está implementado na change `parser-ingestao-es-a0-a1`).
 - Política de retenção de arquivos no storage: **TODO**.
 
 ### Constantes de projeto
