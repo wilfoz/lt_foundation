@@ -10,6 +10,8 @@ npm-debug.log*
 Thumbs.db
 .cache/
 coverage/
+test-results/
+playwright-report/
 .angular/
 prisma/migrations/
 *.generated.ts

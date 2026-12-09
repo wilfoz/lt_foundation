@@ -7,6 +7,7 @@ import {
   Put,
   UseGuards,
   BadRequestException,
+  HttpException,
   NotFoundException,
 } from "@nestjs/common";
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
@@ -16,6 +17,9 @@ import { CurrentUser } from "../../auth/presentation/decorators/current-user.dec
 import { JwtPayload } from "../../auth/application/ports/token-service.port";
 import { PrismaReviewRepository } from "../infrastructure/prisma-review.repository";
 import { ApproveReviewItemUseCase } from "../application/use-cases/approve-review-item.use-case";
+import { OverrideReviewFieldUseCase } from "../application/use-cases/override-review-field.use-case";
+import { InspectReviewFieldUseCase } from "../application/use-cases/inspect-review-field.use-case";
+import { RejectReviewItemUseCase } from "../application/use-cases/reject-review-item.use-case";
 
 class OverrideFieldDto {
   value: unknown;
@@ -34,6 +38,9 @@ export class ValidationController {
   constructor(
     private readonly repo: PrismaReviewRepository,
     private readonly approveReviewItem: ApproveReviewItemUseCase,
+    private readonly overrideReviewField: OverrideReviewFieldUseCase,
+    private readonly inspectReviewField: InspectReviewFieldUseCase,
+    private readonly rejectReviewItem: RejectReviewItemUseCase,
   ) {}
 
   @Get("api/v1/obras/:workId/validacao")
@@ -65,13 +72,13 @@ export class ValidationController {
     @Body() dto: OverrideFieldDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.repo.overrideField(
-      id,
+    return this.overrideReviewField.execute({
+      reviewItemId: id,
       key,
-      dto.value,
-      dto.justification,
-      user.sub,
-    );
+      humanValue: dto.value,
+      justification: dto.justification,
+      userId: user.sub,
+    });
   }
 
   @Put("api/v1/review-items/:id/fields/:key/inspect")
@@ -83,7 +90,11 @@ export class ValidationController {
     @Param("key") key: string,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.repo.inspectField(id, key, user.sub);
+    return this.inspectReviewField.execute({
+      reviewItemId: id,
+      key,
+      userId: user.sub,
+    });
   }
 
   @Post("api/v1/review-items/:id/approve")
@@ -91,8 +102,13 @@ export class ValidationController {
   async approve(@Param("id") id: string, @CurrentUser() user: JwtPayload) {
     try {
       return await this.approveReviewItem.execute(id, user.sub);
-    } catch (e: any) {
-      throw new BadRequestException(e.message);
+    } catch (e) {
+      // Erros de regra de negócio (ex.: V-301) viram 400; exceções HTTP já
+      // mapeadas são repassadas sem serem rebaixadas a 400.
+      if (e instanceof HttpException) throw e;
+      throw new BadRequestException(
+        e instanceof Error ? e.message : "Erro ao aprovar o item.",
+      );
     }
   }
 
@@ -103,10 +119,10 @@ export class ValidationController {
     @Body() dto: RejectDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    if (!dto.reason?.trim())
-      throw new BadRequestException(
-        "Motivo de rejeição é obrigatório. (V-303)",
-      );
-    return this.repo.reject(id, user.sub, dto.reason);
+    return this.rejectReviewItem.execute({
+      reviewItemId: id,
+      userId: user.sub,
+      reason: dto.reason,
+    });
   }
 }

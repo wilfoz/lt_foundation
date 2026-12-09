@@ -219,6 +219,15 @@ Toda ação (override, revert, approve, reject) →
 
 ## 12. TODO / Pendências
 
+> **Rastro (change `fluxo-validacao-humana-ui`)**: o fluxo de revisão humana passou a estar
+> **implementado** de ponta a ponta — painel de revisão no frontend (`ReviewItemDetailComponent`,
+> `AuditTrailComponent` e filtros/abertura na fila `ObraValidacaoComponent`), guarda de
+> somente-leitura em item decidido (RN-306/V-302) e trilha de auditoria também para as decisões
+> de aprovação/rejeição (RN-304, via `SystemAuditLog`). A ação de inspeção de campo passou a ser
+> registrada com ação dedicada `INSPECT`. Capability em
+> `openspec/specs/human-validation/review-workflow`. Permanecem fora de escopo (abaixo): preview
+> do documento original no painel, RN-307, RN-308 e os alertas não-bloqueantes V-304/V-305/V-306.
+
 - Regra RN-308 (separação de funções upload vs revisão): **unknown** — TODO confirmar requisito.
 - SLA de revisão (notificação após N dias sem revisão): **unknown** — TODO.
 - Exibição de confiança por campo nos dados teórico vs campo: **unknown** — TODO.
