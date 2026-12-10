@@ -15,6 +15,7 @@
     "build:api": "nx run @lt/api:build",
     "build:web": "nx run @lt/web:build",
     "test": "nx run-many -t test",
+    "e2e:web": "nx run @lt/web:e2e",
     "lint": "nx run-many -t lint",
     "affected": "nx affected -t lint test build",
     "format": "nx format:write",

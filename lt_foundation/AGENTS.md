@@ -81,6 +81,22 @@ Uma task/change só está concluída quando **todos** os itens abaixo são verda
    npm run db:migrate                       # prisma migrate dev
    ```
 
+   **E2E (Playwright, `@lt/web`)** — alvo separado, **não** faz parte do `gate` (exige a stack
+   live). Rode com a stack de pé:
+
+   ```bash
+   npm run docker:up                         # Postgres + MinIO
+   cd apps/api && npm run prisma:seed && cd ../..   # usuário de teste + catálogo
+   npx nx run @lt/api:start:dev              # API :3000 (deixe rodando)
+   npx playwright install chromium           # 1ª vez
+   npm run e2e:web                           # sobe a Web (webServer) e roda o Playwright
+   ```
+
+   O `globalSetup` valida os pré-requisitos (falha com instruções se a stack estiver fora),
+   loga pela UI e recria fixtures determinísticas. Relatório em `apps/web/playwright-report/`,
+   trace/screenshot/vídeo (em falha) em `apps/web/test-results/`. Detalhes: `apps/web/e2e/README.md`.
+   No Windows, pare o `start:dev` antes do `gate` — o watch do Nest trava o `prisma generate`.
+
 5. **Review em camadas**, achados resolvidos **no mesmo PR**, veredito registrado em
    `openspec/changes/<change>/reviews/grupo-<n>_task_review.md`:
    - `/code-review` — corretude e bugs no diff (sempre);

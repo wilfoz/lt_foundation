@@ -1,0 +1,32 @@
+Evidência QA — e2e-playwright-infra — 2026-12-10
+
+=== E2E Playwright (nx run @lt/web:e2e), com stack de pé ===
+Running 4 tests using 1 worker
+  ✓ 1 smoke.e2e.ts → a página de login carrega (descoberta da suíte E2E) (3.3s)
+  ✓ 2 validacao-fluxo.e2e.ts → abrir, corrigir e aprovar um item (RN-301/RN-305, CA-350/CA-352..354) (1.1s)
+  ✓ 3 validacao-fluxo.e2e.ts → rejeitar um item exige motivo (V-303) e remove da fila (1.0s)
+  ✓ 4 validacao-fluxo.e2e.ts → aprovação bloqueada com campo não inspecionado (RN-301/V-301) (932ms)
+  4 passed (13.7s)
+NX   Successfully ran target e2e for project @lt/web
+
+=== Cenário "pré-requisito ausente" (API fora do ar) ===
+Error: E2E: API indisponível em http://localhost:3000/api/v1. Suba a stack local antes do E2E:
+'npm run docker:up' + 'npx nx run @lt/api:start:dev' + seed ('cd apps/api && npm run prisma:seed'). (fetch failed)
+→ globalSetup falha com mensagem acionável (não erro obscuro). OK.
+
+=== Gate offline (npm run gate, sem API/stack) ===
+db:generate ... OK (Prisma Client v6.19.3)
+nx format:check ... OK
+lint ... 44 problems (0 errors, 44 warnings pré-existentes)
+test (@lt/api) ... 147 passed / 147   [+3 nesta change: validation.dto.spec.ts — regressão @Allow]
+test (@lt/web) ... 20 SUCCESS
+build ... OK
+NX   Successfully ran targets lint, test, build for 4 projects   (EXIT=0)
+
+=== Bug descoberto pelo E2E e corrigido ===
+Endpoint PUT /api/v1/review-items/:id/fields/:key/override → 400 "property value should not exist"
+Causa: OverrideFieldDto.value sem decorator sob ValidationPipe global (whitelist + forbidNonWhitelisted).
+Correção: @Allow() em value (validation.controller.ts). Confirmado via curl: 400 → 200 após o fix.
+Regressão: validation.dto.spec.ts (falha se o @Allow() for removido).
+
+Artefatos Playwright: apps/web/playwright-report/ (HTML), apps/web/test-results/ (trace/screenshot/vídeo em falha).
