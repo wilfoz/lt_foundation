@@ -1,0 +1,28 @@
+Evidência QA — gate Definition of Done — fluxo-validacao-humana-ui
+Data: 2026-12-09
+Comando: npm run gate  (db:generate + nx format:check + nx run-many -t lint test build)
+
+Resultado:
+- db:generate ......... OK (Prisma Client v6.19.3)
+- nx format:check ..... OK (após nx format:write nos arquivos editados)
+- lint ................ OK — 44 problems (0 errors, 44 warnings pré-existentes)
+- test (@lt/api) ...... 144 passed / 144 total (Jest)  [+4 nesta rodada de QA]
+- test (@lt/web) ...... 20 SUCCESS (Karma/Jasmine)      [+2 nesta rodada de QA]
+- build ............... OK (nest build + ng build)
+
+NX: Successfully ran targets lint, test, build for 4 projects
+Exit code: 0
+
+Testes adicionados nesta rodada (fecham lacunas de cenário de aceitação):
+- prisma-review.repository.spec.ts:
+  - override 1º: previousValue = parsedValue (não null)  [Req "Correção com trilha"]
+  - override subsequente: previousValue = humanValue anterior
+  - approve bloqueia V-301 com campo needsReview não inspecionado (não persiste)
+  - approve OK quando todos needsReview inspecionados
+- obra-validacao.component.spec.ts:
+  - exibe contador de pendentes (Req "Contador de pendentes")
+  - mostra estado vazio (Req "Fila vazia")
+
+E2E Playwright: NÃO EXISTE infraestrutura no repo (sem playwright.config, sem *.e2e.ts).
+O alvo @lt/web:e2e falha com "No tests found". Verificação full-stack via navegador
+BLOQUEADA: Docker Desktop não está em execução (postgres + minio indisponíveis).

@@ -1,9 +1,24 @@
 import { Injectable } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../shared/prisma.service";
+import {
+  InspectReviewFieldInput,
+  OverrideReviewFieldInput,
+  RejectReviewItemInput,
+  ReviewItemRepositoryPort,
+} from "../application/ports/review-item.repository.port";
 
 @Injectable()
-export class PrismaReviewRepository {
+export class PrismaReviewRepository implements ReviewItemRepositoryPort {
   constructor(private readonly prisma: PrismaService) {}
+
+  async getStatus(reviewItemId: string): Promise<string | null> {
+    const item = await this.prisma.reviewItem.findUnique({
+      where: { id: reviewItemId },
+      select: { status: true },
+    });
+    return item?.status ?? null;
+  }
 
   async findQueueByWork(workId: string) {
     return this.prisma.reviewItem.findMany({
@@ -45,37 +60,37 @@ export class PrismaReviewRepository {
     });
   }
 
-  async overrideField(
-    reviewItemId: string,
-    key: string,
-    humanValue: unknown,
-    justification: string | undefined,
-    userId: string,
-  ) {
+  async overrideField(input: OverrideReviewFieldInput): Promise<void> {
+    const { reviewItemId, key, humanValue, justification, userId } = input;
     const field = await this.prisma.reviewField.findUniqueOrThrow({
       where: { reviewItemId_key: { reviewItemId, key } },
     });
     await this.prisma.reviewField.update({
       where: { id: field.id },
       data: {
-        humanValue: humanValue as any,
+        humanValue: humanValue as Prisma.InputJsonValue,
         overridden: true,
         inspected: true,
       },
     });
+    // O valor anterior visível no painel é o valor final corrente
+    // (humanValue ?? parsedValue): no 1º override ainda não há humanValue,
+    // então a trilha deve registrar o parsedValue da IA, não `null`.
+    const previousValue = field.humanValue ?? field.parsedValue;
     await this.prisma.reviewAuditEntry.create({
       data: {
         reviewFieldId: field.id,
         userId,
         action: "OVERRIDE",
-        previousValue: field.humanValue as any,
-        newValue: humanValue as any,
+        previousValue: previousValue as Prisma.InputJsonValue,
+        newValue: humanValue as Prisma.InputJsonValue,
         justification,
       },
     });
   }
 
-  async inspectField(reviewItemId: string, key: string, userId: string) {
+  async inspectField(input: InspectReviewFieldInput): Promise<void> {
+    const { reviewItemId, key, userId } = input;
     const field = await this.prisma.reviewField.findUniqueOrThrow({
       where: { reviewItemId_key: { reviewItemId, key } },
     });
@@ -83,8 +98,9 @@ export class PrismaReviewRepository {
       where: { id: field.id },
       data: { inspected: true },
     });
+    // Ação dedicada de inspeção (não é OVERRIDE nem decisão APPROVE/REJECT).
     await this.prisma.reviewAuditEntry.create({
-      data: { reviewFieldId: field.id, userId, action: "APPROVE" },
+      data: { reviewFieldId: field.id, userId, action: "INSPECT" },
     });
   }
 
@@ -106,9 +122,12 @@ export class PrismaReviewRepository {
     });
   }
 
-  async reject(id: string, userId: string, reason: string) {
+  async reject(
+    input: RejectReviewItemInput,
+  ): Promise<{ id: string; status: string }> {
+    const { reviewItemId, userId, reason } = input;
     return this.prisma.reviewItem.update({
-      where: { id },
+      where: { id: reviewItemId },
       data: {
         status: "REJECTED",
         reviewedById: userId,
