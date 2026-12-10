@@ -11,7 +11,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
-import { IsString, IsNotEmpty, IsOptional } from "class-validator";
+import { Allow, IsString, IsNotEmpty, IsOptional } from "class-validator";
 import { JwtAuthGuard } from "../../auth/presentation/guards/jwt-auth.guard";
 import { CurrentUser } from "../../auth/presentation/decorators/current-user.decorator";
 import { JwtPayload } from "../../auth/application/ports/token-service.port";
@@ -21,12 +21,14 @@ import { OverrideReviewFieldUseCase } from "../application/use-cases/override-re
 import { InspectReviewFieldUseCase } from "../application/use-cases/inspect-review-field.use-case";
 import { RejectReviewItemUseCase } from "../application/use-cases/reject-review-item.use-case";
 
-class OverrideFieldDto {
-  value: unknown;
+export class OverrideFieldDto {
+  // Valor humano arbitrário (qualquer JSON). @Allow() libera a propriedade no
+  // ValidationPipe global (whitelist + forbidNonWhitelisted) sem impor um tipo.
+  @Allow() value: unknown;
   @IsOptional() @IsString() justification?: string;
 }
 
-class RejectDto {
+export class RejectDto {
   @IsString() @IsNotEmpty() reason!: string;
 }
 
