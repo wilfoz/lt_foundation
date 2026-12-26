@@ -25,6 +25,7 @@ import {
   ValidateExtractedDataDto,
 } from "../dtos/upload-project.dto";
 import { IngestEngineeringSheetDto } from "../dtos/ingest-engineering-sheet.dto";
+import { decodeMultipartFilename } from "../../../../shared/utils/decode-multipart-filename";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
 
@@ -66,7 +67,7 @@ export class ProjectIngestionController {
     @Body() dto: UploadProjectDto,
   ) {
     return this.upload.execute({
-      filename: file.originalname,
+      filename: decodeMultipartFilename(file.originalname),
       buffer: file.buffer,
       documentType: dto.documentType,
       projectType: dto.projectType,
