@@ -44,8 +44,8 @@ services:
 
   ocr-service:
     build:
-      context: ..
-      dockerfile: apps/ocr-service/Dockerfile
+      context: ../apps/ocr-service
+      dockerfile: Dockerfile
     restart: unless-stopped
     ports:
       - "8100:8100"
