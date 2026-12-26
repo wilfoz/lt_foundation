@@ -19,6 +19,7 @@ import {
 } from "@nestjs/swagger";
 import { CurrentUser } from "../../../auth/presentation/decorators/current-user.decorator";
 import { JwtPayload } from "../../../auth/application/ports/token-service.port";
+import { decodeMultipartFilename } from "../../../../shared/utils/decode-multipart-filename";
 import {
   PrismaWorkDocumentRepository,
   DocumentFileType,
@@ -76,7 +77,7 @@ export class WorkDocumentController {
     }
     return this.repo.create({
       workId,
-      fileName: file.originalname,
+      fileName: decodeMultipartFilename(file.originalname),
       fileType,
       buffer: file.buffer,
       uploadedById: user.sub,
