@@ -1,9 +1,17 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
-COPY package.json ./
+# The committed package-lock.json is authored by npm 11 (local toolchain).
+# node:22-alpine ships npm 10, whose stricter hoisting rejects it in `npm ci`.
+# Align the container npm to the lockfile author so `npm ci` is deterministic.
+RUN npm install -g npm@11
+# Manifests + lockfile first (docker layer cache + deterministic install).
+# npm ci needs every workspace manifest present to validate the lockfile.
+COPY package.json package-lock.json ./
+COPY apps/api/package.json ./apps/api/
 COPY apps/web/package.json ./apps/web/
+COPY libs/domain/package.json ./libs/domain/
 COPY libs/shared-dtos/package.json ./libs/shared-dtos/
-RUN npm install --workspace=apps/web --ignore-scripts
+RUN npm ci --ignore-scripts
 COPY apps/web ./apps/web
 COPY tsconfig.base.json ./
 COPY libs/shared-dtos ./libs/shared-dtos
