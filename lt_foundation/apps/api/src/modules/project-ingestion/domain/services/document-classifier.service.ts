@@ -1,9 +1,10 @@
 // documentType semântico das pranchas de engenharia tratadas por esta capability.
 // Mantido em nível de aplicação (sem enum no Prisma — ver design.md). Outros tipos
-// da spec 25 (FOUNDATION_PLAN, CALC_MEMORY…) ficam fora do escopo desta change.
+// da spec 25 (CALC_MEMORY, FIELD_SURVEY…) ficam fora do escopo desta change.
 export type EngineeringDocumentType =
   | "STUB_DRAWING"
   | "HEIGHT_FORMATION"
+  | "FOUNDATION_PLAN"
   | "UNKNOWN";
 
 export interface ClassificationResult {
@@ -17,7 +18,7 @@ const FILENAME_PATTERN = /^LT-L-GERAL-([A-Za-z]+)-([A-Za-z]\d+)/i;
 
 // Classifica o documentType semântico a partir do nome do arquivo (RN-214), com
 // override manual que prevalece sobre o hint. ES-A0 → STUB_DRAWING; ES-A1/A2 →
-// HEIGHT_FORMATION; demais → UNKNOWN.
+// HEIGHT_FORMATION; FD-qualquer → FOUNDATION_PLAN; demais → UNKNOWN.
 export class DocumentClassifierService {
   classify(
     filename: string,
@@ -42,6 +43,10 @@ export class DocumentClassifierService {
 
     const typeCode = match[1].toUpperCase();
     const sheetType = match[2].toUpperCase();
+
+    // FD (prancha de fundação) → FOUNDATION_PLAN, qualquer SheetType (RN-214).
+    if (typeCode === "FD") return "FOUNDATION_PLAN";
+
     if (typeCode !== "ES") return "UNKNOWN";
 
     if (sheetType === "A0") return "STUB_DRAWING";

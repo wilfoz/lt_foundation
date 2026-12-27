@@ -99,6 +99,7 @@ enum ReviewEntityType {
   LOCATION
   TOWER_STUB // ES-A0 / STUB_DRAWING → tower-catalog StubSpec (RN-220)
   TOWER_HEIGHT // ES-A1 / HEIGHT_FORMATION → tower-catalog TowerHeightSpec (RN-220)
+  FOUNDATION_CATALOG // FD / FOUNDATION_PLAN → foundation-catalog FoundationCatalogItem (RN-220)
 }
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
@@ -189,8 +190,15 @@ model WorkDocument {
   fileType       DocumentType
   storageKey     String?
   pipelineStatus WorkDocumentPipelineStatus @default(UPLOADED)
+  // documentType semântico (EngineeringDocumentType da aplicação — sem enum Prisma).
+  documentType   String?
+  // Rótulo legível derivado na classificação (RN-221).
+  documentLabel  String?
+  // Motivo da falha quando pipelineStatus = FAILED (RN-212).
+  errorMessage   String?
   uploadedById   String
   uploadedAt     DateTime                   @default(now())
+  reviewItems    ReviewItem[]
 
   @@map("work_documents")
 }
@@ -204,6 +212,9 @@ model ReviewItem {
   entityType      ReviewEntityType
   status          ReviewStatus     @default(PENDING)
   parsedRecordId  String?
+  // Documento de origem (caminho de obra). Vincula os N itens de um FD ao upload.
+  workDocumentId  String?
+  workDocument    WorkDocument?    @relation(fields: [workDocumentId], references: [id])
   // Payload parseado sob revisão (ParsedRecord.data da spec 25). Populado pela
   // ingestão; transportado ao catálogo no evento de aprovação (RN-220).
   data            Json?

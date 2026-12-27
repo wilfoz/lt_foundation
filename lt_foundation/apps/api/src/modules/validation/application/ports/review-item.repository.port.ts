@@ -34,6 +34,8 @@ export interface ApprovedReviewItem {
 export interface ReviewItemRepositoryPort {
   // Status atual do item (ReviewStatus) ou `null` se não existir.
   getStatus(reviewItemId: string): Promise<string | null>;
+  // entityType do item (ReviewEntityType) ou `null` se não existir.
+  getEntityType(reviewItemId: string): Promise<string | null>;
   overrideField(input: OverrideReviewFieldInput): Promise<void>;
   inspectField(input: InspectReviewFieldInput): Promise<void>;
   approve(reviewItemId: string, userId: string): Promise<ApprovedReviewItem>;

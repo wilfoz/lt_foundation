@@ -1,4 +1,8 @@
-import { Inject, Injectable } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  UnprocessableEntityException,
+} from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import {
   REVIEW_ITEM_REPOSITORY,
@@ -28,6 +32,17 @@ export class ApproveReviewItemUseCase {
   ) {}
 
   async execute(reviewItemId: string, userId: string) {
+    // Guarda D6: a persistência de FOUNDATION_CATALOG no foundation-catalog ainda
+    // não está disponível (follow-up — RN-220). Aprovar sem destino deixaria o
+    // dado aprovado sem efeito (no-op silencioso) — recusa explicitamente antes de
+    // marcar APPROVED, para o item permanecer revisável.
+    const entityType = await this.repo.getEntityType(reviewItemId);
+    if (entityType === "FOUNDATION_CATALOG") {
+      throw new UnprocessableEntityException(
+        "Aprovação de FOUNDATION_CATALOG indisponível: a persistência no foundation-catalog ainda não foi implementada (RN-220). O item permanece na fila.",
+      );
+    }
+
     const item = await this.repo.approve(reviewItemId, userId);
 
     await this.auditLog.create({

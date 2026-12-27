@@ -1,4 +1,7 @@
-import { BadRequestException } from "@nestjs/common";
+import {
+  BadRequestException,
+  UnprocessableEntityException,
+} from "@nestjs/common";
 import { ApproveReviewItemUseCase } from "./approve-review-item.use-case";
 import { RejectReviewItemUseCase } from "./reject-review-item.use-case";
 import { ReviewItemRepositoryPort } from "../ports/review-item.repository.port";
@@ -14,6 +17,7 @@ describe("Auditoria de decisão de ReviewItem (RN-304)", () => {
 
   it("aprovar registra decisão APPROVE no SystemAuditLog", async () => {
     const repo = {
+      getEntityType: jest.fn().mockResolvedValue("TOWER_STUB"),
       approve: jest.fn().mockResolvedValue({
         id: "ri-1",
         workId: "work-1",
@@ -35,6 +39,22 @@ describe("Auditoria de decisão de ReviewItem (RN-304)", () => {
       }),
     );
     expect(events.emitAsync).toHaveBeenCalled();
+  });
+
+  it("recusa aprovar FOUNDATION_CATALOG (persistência é follow-up — D6) sem aprovar nem auditar", async () => {
+    const repo = {
+      getEntityType: jest.fn().mockResolvedValue("FOUNDATION_CATALOG"),
+      approve: jest.fn(),
+    } as unknown as jest.Mocked<PrismaReviewRepository>;
+    const events = { emitAsync: jest.fn() } as any;
+
+    const useCase = new ApproveReviewItemUseCase(repo, events, auditLog);
+    await expect(useCase.execute("ri-fd", "u-1")).rejects.toThrow(
+      UnprocessableEntityException,
+    );
+    expect(repo.approve).not.toHaveBeenCalled();
+    expect(auditLog.create).not.toHaveBeenCalled();
+    expect(events.emitAsync).not.toHaveBeenCalled();
   });
 
   it("rejeitar registra decisão REJECT com motivo no SystemAuditLog", async () => {

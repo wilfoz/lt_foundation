@@ -5,6 +5,14 @@ import { IngestionParsedRecord } from "../ports/ingestion-parsed-record";
 export interface EnqueueParsedRecordInput {
   workId: string;
   record: IngestionParsedRecord;
+  // Documento de origem (caminho de obra) — vincula o item ao upload.
+  workDocumentId?: string;
+}
+
+export interface EnqueueParsedRecordsInput {
+  workId: string;
+  records: IngestionParsedRecord[];
+  workDocumentId?: string;
 }
 
 // Enfileira um ParsedRecord de ES-A0/ES-A1 na fila de validação da obra: cria o
@@ -36,6 +44,23 @@ export class EnqueueParsedRecordUseCase {
       entityType: input.record.entityType,
       data: input.record.data,
       fields,
+      workDocumentId: input.workDocumentId,
     });
+  }
+
+  // Enfileira N ParsedRecord de um mesmo documento: um ReviewItem por registro
+  // (RN-216 — ex.: FD gera N itens). Devolve os ids na ordem dos registros.
+  async executeMany(input: EnqueueParsedRecordsInput): Promise<string[]> {
+    const ids: string[] = [];
+    for (const record of input.records) {
+      ids.push(
+        await this.execute({
+          workId: input.workId,
+          record,
+          workDocumentId: input.workDocumentId,
+        }),
+      );
+    }
+    return ids;
   }
 }
