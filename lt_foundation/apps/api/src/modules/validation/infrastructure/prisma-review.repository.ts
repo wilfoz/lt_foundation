@@ -20,6 +20,14 @@ export class PrismaReviewRepository implements ReviewItemRepositoryPort {
     return item?.status ?? null;
   }
 
+  async getEntityType(reviewItemId: string): Promise<string | null> {
+    const item = await this.prisma.reviewItem.findUnique({
+      where: { id: reviewItemId },
+      select: { entityType: true },
+    });
+    return item?.entityType ?? null;
+  }
+
   async findQueueByWork(workId: string) {
     return this.prisma.reviewItem.findMany({
       where: { workId, status: { in: ["PENDING", "IN_REVIEW"] } },

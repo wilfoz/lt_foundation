@@ -8,8 +8,10 @@ import {
   ParseFilePipe,
   MaxFileSizeValidator,
   BadRequestException,
+  NotFoundException,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import {
   ApiTags,
   ApiConsumes,
@@ -24,6 +26,10 @@ import {
   PrismaWorkDocumentRepository,
   DocumentFileType,
 } from "../../infrastructure/prisma-work-document.repository";
+import {
+  WORK_DOCUMENT_UPLOADED,
+  WorkDocumentUploadedEvent,
+} from "../../../../shared/events/work-document-uploaded.event";
 
 const ALLOWED_TYPES: Record<string, DocumentFileType> = {
   "application/pdf": "PDF",
@@ -39,7 +45,10 @@ const MAX_SIZE = 20 * 1024 * 1024;
 @ApiBearerAuth()
 @Controller("api/v1/obras/:workId/documentos")
 export class WorkDocumentController {
-  constructor(private readonly repo: PrismaWorkDocumentRepository) {}
+  constructor(
+    private readonly repo: PrismaWorkDocumentRepository,
+    private readonly events: EventEmitter2,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: "Lista documentos de uma obra" })
@@ -75,12 +84,43 @@ export class WorkDocumentController {
         "Tipo de arquivo não suportado. Use PDF, XLS ou DWG.",
       );
     }
-    return this.repo.create({
+    const created = await this.repo.create({
       workId,
       fileName: decodeMultipartFilename(file.originalname),
       fileType,
       buffer: file.buffer,
       uploadedById: user.sub,
     });
+
+    // Dispara a análise em background (RN-201) sem bloquear a resposta do upload.
+    this.events.emit(WORK_DOCUMENT_UPLOADED, {
+      workDocumentId: created.id,
+      workId,
+      fileName: created.fileName,
+      storageKey: created.storageKey ?? "",
+    } satisfies WorkDocumentUploadedEvent);
+
+    return created;
+  }
+
+  @Post(":documentId/reprocessar")
+  @ApiOperation({
+    summary:
+      "Reprocessa a análise de um documento (FAILED ou UNKNOWN reclassificado)",
+  })
+  async reprocess(@Param("documentId") documentId: string) {
+    const doc = await this.repo.findForReprocess(documentId);
+    if (!doc) {
+      throw new NotFoundException("Documento não encontrado.");
+    }
+
+    this.events.emit(WORK_DOCUMENT_UPLOADED, {
+      workDocumentId: doc.id,
+      workId: doc.workId,
+      fileName: doc.fileName,
+      storageKey: doc.storageKey ?? "",
+    } satisfies WorkDocumentUploadedEvent);
+
+    return { status: "reprocessing", documentId: doc.id };
   }
 }

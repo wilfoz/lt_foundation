@@ -21,8 +21,20 @@ export class PrismaWorkDocumentRepository {
         fileName: true,
         fileType: true,
         pipelineStatus: true,
+        documentType: true,
+        documentLabel: true,
+        errorMessage: true,
         uploadedAt: true,
+        reviewItems: { select: { id: true, status: true, entityType: true } },
       },
+    });
+  }
+
+  // Dados mínimos para reprocessar a análise de um documento.
+  async findForReprocess(id: string) {
+    return this.prisma.workDocument.findUnique({
+      where: { id },
+      select: { id: true, workId: true, fileName: true, storageKey: true },
     });
   }
 
@@ -50,6 +62,7 @@ export class PrismaWorkDocumentRepository {
         id: true,
         fileName: true,
         fileType: true,
+        storageKey: true,
         pipelineStatus: true,
         uploadedAt: true,
       },

@@ -22,6 +22,7 @@ export class PrismaReviewQueueAdapter extends ReviewQueuePort {
         workId: input.workId,
         entityType: input.entityType,
         status: "PENDING",
+        workDocumentId: input.workDocumentId,
         data: input.data as Prisma.InputJsonValue,
         fields: {
           create: input.fields.map((f) => ({

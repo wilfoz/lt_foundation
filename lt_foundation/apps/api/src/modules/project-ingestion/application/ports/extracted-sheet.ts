@@ -59,3 +59,28 @@ export interface ExtractedHeightSheet {
   // Nº de linhas da tabela de locação de estais/mastros extraída (V-214).
   locationTableRowCount: number;
 }
+
+// ── FD (FOUNDATION_PLAN) ──────────────────────────────────────────────────────
+
+// Uma variante de tamanho (linha da tabela de dimensões). Dimensões opcionais
+// ausentes ≠ zero (RN — ausência é estado de primeira classe).
+export interface ExtractedFoundationRow {
+  size: string;
+  H: Measured; // profundidade total (m)
+  dShaft: Measured; // diâmetro do fuste (m)
+  dBase?: Measured; // diâmetro da base alargada (m) — nulo se seção constante
+  hBase?: Measured; // altura da base alargada (m)
+  hSkirt?: Measured; // altura da saia/transição (m)
+  volExcavation?: Measured; // volume de escavação (m³)
+  volConcrete?: Measured; // volume de concreto (m³)
+}
+
+export interface ExtractedFoundationSheet {
+  // Campos do title_block (compartilhados entre as linhas do mesmo documento).
+  foundationCode: string; // ex.: "TBE-N51CR-I"
+  foundationTypeCode: string; // prefixo por obra (RN-224) — ex.: "TBE"
+  towerType: string; // ex.: "N51CR"
+  soilClass: string; // romano do título (I/II/III) — validado no parser (V-211)
+  projectNumber: string;
+  rows: ExtractedFoundationRow[];
+}

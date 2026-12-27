@@ -23,6 +23,13 @@ describe("DocumentClassifierService (RN-214)", () => {
     ).toBe("HEIGHT_FORMATION");
   });
 
+  it("classifica FD como FOUNDATION_PLAN", () => {
+    const result = classifier.classify(
+      "LT-L-GERAL-FD-A1-0057-00_-_TBE-N51CR-I.pdf",
+    );
+    expect(result.documentType).toBe("FOUNDATION_PLAN");
+  });
+
   it("retorna UNKNOWN para filename fora da convenção", () => {
     expect(classifier.classify("documento-qualquer.pdf").documentType).toBe(
       "UNKNOWN",

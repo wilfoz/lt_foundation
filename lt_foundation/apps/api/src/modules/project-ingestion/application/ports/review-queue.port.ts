@@ -1,4 +1,4 @@
-import { TowerCatalogEntityType } from "./ingestion-parsed-record";
+import { IngestionEntityType } from "./ingestion-parsed-record";
 
 // Especificação de um campo revisável do ReviewItem (RN-205). `needsReview` já
 // decidido pelo use case conforme o limite de confiança.
@@ -10,10 +10,12 @@ export interface ReviewFieldSpec {
 
 export interface EnqueueReviewItemInput {
   workId: string;
-  entityType: TowerCatalogEntityType;
+  entityType: IngestionEntityType;
   // ParsedRecord.data a ser consumido após a aprovação (RN-220).
   data: unknown;
   fields: ReviewFieldSpec[];
+  // Documento de origem (vincula os N itens de um FD ao upload).
+  workDocumentId?: string;
 }
 
 // Port outbound de enfileiramento na fila de validação. O adapter concreto (Prisma)

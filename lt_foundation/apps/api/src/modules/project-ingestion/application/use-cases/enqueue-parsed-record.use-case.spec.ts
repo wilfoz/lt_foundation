@@ -65,4 +65,27 @@ describe("EnqueueParsedRecordUseCase", () => {
     await useCase.execute({ workId: "work-1", record: record() });
     expect(reviewQueue.enqueue).toHaveBeenCalledTimes(1);
   });
+
+  it("executeMany cria um ReviewItem por registro vinculado ao documento (RN-216)", async () => {
+    reviewQueue.enqueue
+      .mockResolvedValueOnce("ri-1")
+      .mockResolvedValueOnce("ri-2");
+
+    const ids = await useCase.executeMany({
+      workId: "work-1",
+      workDocumentId: "doc-9",
+      records: [
+        record({ entityType: "FOUNDATION_CATALOG" }),
+        record({ entityType: "FOUNDATION_CATALOG" }),
+      ],
+    });
+
+    expect(ids).toEqual(["ri-1", "ri-2"]);
+    expect(reviewQueue.enqueue).toHaveBeenCalledTimes(2);
+    const arg = reviewQueue.enqueue.mock.calls[0][0] as EnqueueReviewItemInput;
+    expect(arg).toMatchObject({
+      entityType: "FOUNDATION_CATALOG",
+      workDocumentId: "doc-9",
+    });
+  });
 });
