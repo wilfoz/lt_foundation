@@ -221,6 +221,12 @@ class StubRange {
 - **RN-510**: O catálogo é versionado **por obra**; versões anteriores acessíveis para histórico da obra.
 - **RN-511**: Alterar o catálogo requer role `ADMIN` ou `ENGINEER`.
 - **RN-512**: Compatibilidade com stub verificada antes de confirmar a seleção.
+
+> **Rastro (change `foundation-design-consome-tower-catalog`)**: a compatibilidade stub×seção (RN-406/RN-512,
+> V-106/V-208/V-504) é consumida do `tower-catalog` (`CheckStubCompatibilityUseCase`) pela capability
+> `foundation-design/stub-foundation-compatibility` (`openspec/specs/foundation-design/stub-foundation-compatibility/`):
+> seção fora da faixa, stub ausente ou faixa desconhecida marca validação **BLOQUEANTE** que barra a emissão (V-016).
+
 - **RN-513**: Vol.Esc ≥ Vol.Conc por item do catálogo (invariante de integridade dos dados cadastrais).
 - **RN-514 — Registro via documento**: Ao aprovar um `ReviewItem` de `documentType = FOUNDATION_PLAN`, o sistema registra automaticamente cada `ParsedRecord(FOUNDATION_CATALOG)` como um novo `FoundationCatalogItem` na obra, com `registrationSource = 'DOCUMENT'` e `sourceDocumentId` referenciando o job. Se o `code` já existir no catálogo da obra, o item existente é mantido e a divergência de dimensões é sinalizada para revisão.
 - **RN-515 — Registro manual**: Usuário com role `ADMIN` ou `ENGINEER` pode cadastrar manualmente um tipo de fundação na obra, informando: `typePrefix`, `label`, `applicableTo`, e geometria. O registro manual tem `registrationSource = 'MANUAL'`.

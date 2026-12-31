@@ -10,6 +10,8 @@ import {
   FootingFoundation,
 } from "../../domain/entities/foundation.entity";
 import { ElementId } from "../../domain/entities/tower-element.entity";
+import { StubCompatibilityChecker } from "../services/stub-compatibility.checker";
+import { StubCompatibilityResult } from "../../../tower-catalog/application/use-cases/check-stub-compatibility.use-case";
 
 export interface SelectFoundationForElementInput {
   towerId: string;
@@ -17,6 +19,8 @@ export interface SelectFoundationForElementInput {
   foundationKind: "CAISSON" | "FOOTING";
   catalogRefId: string;
   azimuth?: number;
+  // Escopo da obra (opcional): quando presente, verifica a compatibilidade stub×seção.
+  workId?: string;
 }
 
 @Injectable()
@@ -24,9 +28,12 @@ export class SelectFoundationForElementUseCase {
   constructor(
     private readonly towerRepository: TowerRepository,
     private readonly catalogRepository: FoundationCatalogRepository,
+    private readonly stubChecker: StubCompatibilityChecker,
   ) {}
 
-  async execute(input: SelectFoundationForElementInput): Promise<void> {
+  async execute(
+    input: SelectFoundationForElementInput,
+  ): Promise<StubCompatibilityResult | undefined> {
     const tower = await this.towerRepository.findById(input.towerId);
     if (!tower) throw new NotFoundException(`Tower ${input.towerId} not found`);
 
@@ -56,5 +63,15 @@ export class SelectFoundationForElementUseCase {
     }
 
     await this.towerRepository.update(tower);
+
+    if (input.workId) {
+      return this.stubChecker.check(
+        input.workId,
+        tower,
+        input.elementId,
+        element.foundation,
+      );
+    }
+    return undefined;
   }
 }

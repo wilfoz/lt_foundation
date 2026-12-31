@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { PrismaService } from "../../shared/prisma.service";
+import { TowerModule } from "../tower-catalog/tower.module";
 
 // Ports
 import { TowerRepository } from "./application/ports/tower.repository";
@@ -33,8 +34,14 @@ import { StayGeometryService } from "./domain/services/stay-geometry.service";
 
 // Use Cases
 import { RecalculateWithFieldDataUseCase } from "./application/use-cases/recalculate-with-field-data.use-case";
+import { ApplyTheoreticalStayLocationUseCase } from "./application/use-cases/apply-theoretical-stay-location.use-case";
+import { StubCompatibilityChecker } from "./application/services/stub-compatibility.checker";
+import { StubCompatibilityValidationService } from "./application/services/stub-compatibility-validation.service";
 
 @Module({
+  // TowerModule exporta FindTowerHeightSpecUseCase e CheckStubCompatibilityUseCase,
+  // consumidos pelo foundation-design (seed teórico + compatibilidade de stub).
+  imports: [TowerModule],
   controllers: [
     TowerController,
     LegController,
@@ -60,6 +67,9 @@ import { RecalculateWithFieldDataUseCase } from "./application/use-cases/recalcu
     FieldRecalculationService,
     StayGeometryService,
     RecalculateWithFieldDataUseCase,
+    ApplyTheoreticalStayLocationUseCase,
+    StubCompatibilityChecker,
+    StubCompatibilityValidationService,
   ],
   exports: [TowerRepository, FoundationCatalogRepository],
 })

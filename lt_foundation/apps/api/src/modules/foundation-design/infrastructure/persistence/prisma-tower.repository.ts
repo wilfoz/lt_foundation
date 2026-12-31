@@ -88,6 +88,7 @@ export class PrismaTowerRepository implements TowerRepository {
           stubLength: leg.stub?.length,
           stubEmbedment: leg.stub?.embedment,
           stubInclination: leg.stub?.inclination,
+          theoreticalData: (leg.theoreticalData as any) ?? undefined,
         },
       });
     }
@@ -115,6 +116,7 @@ export class PrismaTowerRepository implements TowerRepository {
           stubType: el.stub?.type,
           stubLength: el.stub?.length,
           stubEmbedment: el.stub?.embedment,
+          theoreticalData: (el.theoreticalData as any) ?? undefined,
           ...this.anchorPointToRecord(el.anchorPoint),
         },
       });
@@ -197,6 +199,7 @@ export class PrismaTowerRepository implements TowerRepository {
         inclination: toNum(l.stubInclination),
       };
     }
+    if (l.theoreticalData) leg.theoreticalData = l.theoreticalData;
     return leg;
   }
 
@@ -238,6 +241,7 @@ export class PrismaTowerRepository implements TowerRepository {
     if (e.cotaPF != null) {
       el.anchorPoint = this.mapAnchorPoint(e);
     }
+    if (e.theoreticalData) el.theoreticalData = e.theoreticalData;
     return el;
   }
 

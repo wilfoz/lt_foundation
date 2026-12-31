@@ -1,0 +1,29 @@
+
+[2m> [22m[2mnx run[22m @lt/api:test --testPathPattern=foundation-design
+
+> @lt/api@0.0.1 test
+> jest --testPathPattern=foundation-design
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/domain/entities/[22m[1mtower.entity.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/domain/services/[22m[1mfooting-location.calculator.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/domain/services/[22m[1mcaisson-volume.calculator.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/domain/services/[22m[1mfooting-volume.calculator.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/domain/services/[22m[1mangle.service.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/domain/services/[22m[1mdepth.calculator.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/domain/services/[22m[1mstay-geometry.service.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/application/use-cases/[22m[1mselect-foundation-stub-compatibility.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/application/use-cases/[22m[1mcreate-tower.use-case.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/application/services/[22m[1mstub-compatibility-validation.service.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/application/use-cases/[22m[1mselect-foundation-for-leg.use-case.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/application/use-cases/[22m[1mapply-theoretical-stay-location.use-case.spec.ts[22m
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [2msrc/modules/foundation-design/application/use-cases/[22m[1memit-spreadsheet.use-case.spec.ts[22m
+[1mTest Suites: [22m[1m[32m13 passed[39m[22m, 13 total
+[1mTests:       [22m[1m[32m79 passed[39m[22m, 79 total
+[1mSnapshots:   [22m0 total
+[1mTime:[22m        5.13 s, estimated 11 s
+[2mRan all test suites[22m[2m matching [22m/foundation-design/i[2m.[22m
+
+[2m[32m[39m[22m
+
+[7m[1m[32m NX [39m[22m[27m  [32mSuccessfully ran target [1mtest[22m for project @lt/api[39m
+
+

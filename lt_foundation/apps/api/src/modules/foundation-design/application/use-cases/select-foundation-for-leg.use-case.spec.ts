@@ -24,6 +24,12 @@ const catalogRepo: jest.Mocked<FoundationCatalogRepository> = {
   findAll: jest.fn(),
 };
 
+// Sem workId nos casos abaixo, o checker não é acionado (verificação é opt-in).
+const stubChecker = {
+  check: jest.fn(),
+  sectionOf: jest.fn(),
+} as any;
+
 const makeTower = () =>
   new Tower({
     id: "t1",
@@ -35,7 +41,11 @@ const makeTower = () =>
   });
 
 describe("SelectFoundationForLegUseCase", () => {
-  const useCase = new SelectFoundationForLegUseCase(towerRepo, catalogRepo);
+  const useCase = new SelectFoundationForLegUseCase(
+    towerRepo,
+    catalogRepo,
+    stubChecker,
+  );
 
   beforeEach(() => jest.clearAllMocks());
 

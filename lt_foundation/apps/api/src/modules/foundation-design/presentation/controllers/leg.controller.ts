@@ -28,16 +28,18 @@ export class LegController {
     @Param("legId") legId: LegId,
     @Body() dto: SelectFoundationDto,
   ) {
-    await this.selectFoundationUseCase.execute({
+    const stubCompatibility = await this.selectFoundationUseCase.execute({
       towerId,
       legId,
       foundationKind: dto.kind,
       catalogRefId: dto.catalogRefId,
       azimuth: dto.azimuth,
+      workId: dto.workId,
     });
     return {
       legId,
       foundation: { kind: dto.kind, catalogRefId: dto.catalogRefId },
+      stubCompatibility,
     };
   }
 

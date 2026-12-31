@@ -64,6 +64,12 @@ Consolidar o catálogo global de **validações** e **alertas** aplicáveis ao s
 | V-411..416 | Ver `41_FUNDACOES_SAPATA.md` §7   | —          |
 | V-501..510 | Ver `55_CATALOGO_FUNDACOES.md` §9 | —          |
 
+> **Rastro (change `foundation-design-consome-tower-catalog`)**: a compatibilidade stub×fundação
+> (V-106 autoportante / V-208 estaiada / V-504 emissão) passa a ser **enforçada** pelo `foundation-design`
+> consumindo o `tower-catalog`: a seleção verifica a seção e o gate de emissão (`assertEmissionAllowed`,
+> V-016) trata o resultado bloqueante como as demais validações. Ver capabilities em
+> `openspec/specs/foundation-design/`.
+
 ## 6. Política de Alertas Visuais
 
 - Cards por perna/elemento exibem badge:
